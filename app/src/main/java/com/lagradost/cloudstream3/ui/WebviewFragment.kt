@@ -48,9 +48,23 @@ class WebviewFragment : BaseFragment<FragmentWebviewBinding>(
             settings.javaScriptEnabled = true
             settings.userAgentString = USER_AGENT
             settings.domStorageEnabled = true
+            // This WebView only needs the network; do not expose local files to remote pages.
+            settings.allowFileAccess = false
+            settings.allowContentAccess = false
+            settings.mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW
+            settings.setGeolocationEnabled(false)
 
             loadUrl(url)
         }
+    }
+
+    override fun onDestroyView() {
+        binding?.webView?.apply {
+            stopLoading()
+            removeJavascriptInterface("RepoApi")
+            destroy()
+        }
+        super.onDestroyView()
     }
 
     companion object {
@@ -61,10 +75,14 @@ class WebviewFragment : BaseFragment<FragmentWebviewBinding>(
             }
     }
 
-    private class RepoApi(val activity: FragmentActivity?) {
+    private class RepoApi(activity: FragmentActivity?) {
+        // A strong Activity reference from a JS bridge outlives the view.
+        private val activity = java.lang.ref.WeakReference(activity)
+
         @JavascriptInterface
         fun installRepo(repoUrl: String) {
-            activity?.loadRepository(repoUrl)
+            if (!repoUrl.startsWith("https://") && !repoUrl.startsWith("http://")) return
+            activity.get()?.loadRepository(repoUrl)
         }
     }
 }

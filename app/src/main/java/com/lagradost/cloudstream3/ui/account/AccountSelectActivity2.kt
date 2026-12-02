@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.os.Bundle
 import android.util.Log
 import androidx.activity.compose.setContent
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.fragment.app.FragmentActivity
@@ -153,8 +154,10 @@ class AccountSelectActivity2 : FragmentActivity(), BiometricCallback {
                 )
             }
             val state by viewModel.state.collectAsState()
-            if (state.loggedInWith != null) {
-                navigateToMainActivity()
+            // Navigation is a side effect; doing it during composition could launch
+            // MainActivity several times on recomposition.
+            LaunchedEffect(state.loggedInWith) {
+                if (state.loggedInWith != null) navigateToMainActivity()
             }
             CloudStreamThemeAppSettings {
                 AccountScreen.Content(state, viewModel::onAction)

@@ -55,6 +55,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -246,18 +247,28 @@ object AccountScreen {
             }
 
             WaitForDialogType.DeleteAccount -> {
-                ActionDialog(
-                    title = stringResource(R.string.delete),
-                    text = stringResource(R.string.delete_message, account.name),
-                    confirm = {
-                        onAction(AccountAction.DeleteAccount(account.keyIndex))
-                        onAction(AccountAction.EditAccount(null))
-                        onDismissRequest()
-                    },
-                    dismiss = onDismissRequest,
-                    confirmText = stringResource(R.string.delete),
-                    dismissText = stringResource(R.string.cancel)
-                )
+                val deleteAccount = {
+                    onAction(AccountAction.DeleteAccount(account.keyIndex))
+                    onAction(AccountAction.EditAccount(null))
+                    onDismissRequest()
+                }
+                if (account.lockPin != null) {
+                    // Deleting a locked profile must require the profile PIN, not just a tap.
+                    EnterPinDialog(
+                        expected = account.lockPin,
+                        onDismissRequest = onDismissRequest,
+                        onCorrect = deleteAccount
+                    )
+                } else {
+                    ActionDialog(
+                        title = stringResource(R.string.delete),
+                        text = stringResource(R.string.delete_message, account.name),
+                        confirm = deleteAccount,
+                        dismiss = onDismissRequest,
+                        confirmText = stringResource(R.string.delete),
+                        dismissText = stringResource(R.string.cancel)
+                    )
+                }
             }
 
             WaitForDialogType.NewProfilePicture -> {
@@ -557,7 +568,9 @@ object AccountScreen {
                 imeAction = ImeAction.Done,
                 autoCorrectEnabled = false,
                 keyboardType = KeyboardType.NumberPassword,
-            ), placeHolder = stringResource(R.string.pin), onValueChange = onValueChange
+            ),
+            visualTransformation = PasswordVisualTransformation(),
+            placeHolder = stringResource(R.string.pin), onValueChange = onValueChange
         )
     }
 

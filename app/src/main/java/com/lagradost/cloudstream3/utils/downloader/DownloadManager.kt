@@ -1499,7 +1499,12 @@ object VideoDownloadManager {
     }
 
     private fun getDisplayName(name: String, extension: String): String {
-        return "$name.$extension"
+        // Provider-supplied names (especially subtitles) may contain path separators or
+        // quotes that break SAF/MediaStore lookups. Sanitize the whole base name.
+        val safeName = DownloadFileManagement.sanitizeFilename(name)
+            .take(120)
+            .ifBlank { "file" }
+        return "$safeName.$extension"
     }
 
     private suspend fun downloadSingleEpisode(

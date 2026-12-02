@@ -206,12 +206,12 @@ class OpenSubtitlesApi : SubtitleAPI() {
                 Pair("file_id", subtitle.data)
             )
         )
-        Log.i(TAG, "Request result  => (${req.code}) ${req.text}")
+        Log.i(TAG, "Request result  => (${req.code})")
         //Log.i(TAG, "Request headers => ${req.headers}")
         if (req.isSuccessful) {
             AppUtils.tryParseJson<ResultDownloadLink>(req.text)?.let {
                 val link = it.link ?: ""
-                Log.i(TAG, "Request load link => $link")
+                // Never log signed download links: they are temporary credentials.
                 return link
             }
         } else {

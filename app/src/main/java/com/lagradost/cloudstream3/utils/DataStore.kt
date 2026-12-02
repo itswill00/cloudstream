@@ -39,6 +39,11 @@ class PreferenceDelegate<T : Any>(
     operator fun getValue(self: Any?, property: KProperty<*>) =
         cache ?: getKeyClass(key, klass.java).also { newCache -> cache = newCache } ?: default
 
+    /** Drops the in-memory value so the next read comes from SharedPreferences again. */
+    fun invalidate() {
+        cache = null
+    }
+
     operator fun setValue(
         self: Any?,
         property: KProperty<*>,

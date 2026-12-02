@@ -577,7 +577,7 @@ object ExtensionsScreen : Screen {
             }
             val index = list.indexOfFirst { uuid -> uuid == highLight }
             if (index != -1) {
-                lazyRepoState.animateScrollToItem(
+                lazyState.animateScrollToItem(
                     /** We have some extra items here */
                     index + 2
                 )

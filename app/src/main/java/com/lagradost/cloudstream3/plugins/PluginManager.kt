@@ -633,11 +633,10 @@ object PluginManager {
             val pluginInstance: BasePlugin =
                 pluginClass.getDeclaredConstructor().newInstance() as BasePlugin
 
-            // Sets with the proper version
-            setPluginData(data.copy(version = version))
-
             if (plugins.containsKey(filePath)) {
                 Log.i(TAG, "Plugin with name $name already exists")
+                setPluginData(data.copy(version = version))
+                currentlyLoading = null
                 return true
             }
 
@@ -671,6 +670,9 @@ object PluginManager {
             } else {
                 pluginInstance.load()
             }
+            // Only persist the new version after the plugin actually loaded, otherwise a
+            // failed load would be recorded as a successful update and never retried.
+            setPluginData(data.copy(version = version))
             Log.i(TAG, "Loaded plugin ${data.internalName} successfully")
             currentlyLoading = null
             true

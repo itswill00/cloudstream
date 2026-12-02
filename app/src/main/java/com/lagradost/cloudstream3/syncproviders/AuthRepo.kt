@@ -98,9 +98,12 @@ abstract class AuthRepo(open val api: AuthAPI) {
         AccountManager.updateAccounts(idPrefix, newAccounts)
     }
 
-    fun authData(): AuthData? = synchronized(AccountManager.cachedAccountIds) {
-        AccountManager.cachedAccountIds[idPrefix]?.let { id ->
-            AccountManager.cachedAccounts[idPrefix]?.firstOrNull { data -> data.user.id == id }
+    fun authData(): AuthData? {
+        AccountManager.ensureCurrentAccount()
+        return synchronized(AccountManager.cachedAccountIds) {
+            AccountManager.cachedAccountIds[idPrefix]?.let { id ->
+                AccountManager.cachedAccounts[idPrefix]?.firstOrNull { data -> data.user.id == id }
+            }
         }
     }
 
@@ -109,8 +112,11 @@ abstract class AuthRepo(open val api: AuthAPI) {
     fun authUser(): AuthUser? = authData()?.user
 
     val accounts
-        get() = synchronized(AccountManager.cachedAccounts) {
-            AccountManager.cachedAccounts[idPrefix] ?: emptyArray()
+        get(): Array<AuthData> {
+            AccountManager.ensureCurrentAccount()
+            return synchronized(AccountManager.cachedAccounts) {
+                AccountManager.cachedAccounts[idPrefix] ?: emptyArray()
+            }
         }
     var accountId
         get() = synchronized(AccountManager.cachedAccountIds) {

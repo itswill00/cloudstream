@@ -163,8 +163,9 @@ object SubtitlesScreen : SearchableSettings {
         )
     }
 
-    private val sortedLanguages by lazy {
-        languages.map { it.IETF_tag to it.nameNextToFlagEmoji() }.sortedBy {
+    private fun sortedLanguages(): Map<String, String> {
+        // Rebuild per composition so it follows the current app locale.
+        return languages.map { it.IETF_tag to it.nameNextToFlagEmoji() }.sortedBy {
             it.second.substringAfter("\u00a0").lowercase()
         }.toMap()
     }
@@ -412,7 +413,7 @@ object SubtitlesScreen : SearchableSettings {
                         preference = autoSelectSubtitles,
                         entries = mapOf(
                             "None" to stringResource(R.string.none)
-                        ) + sortedLanguages,
+                        ) + sortedLanguages(),
                     ),
                     Preference.PreferenceItem.MultiSelectListPreference(
                         icon = painterResource(R.drawable.language_download2),
@@ -420,7 +421,7 @@ object SubtitlesScreen : SearchableSettings {
                         preference = downloadSubsLanguage,
                         entries = mapOf(
                             "None" to stringResource(R.string.none)
-                        ) + sortedLanguages,
+                        ) + sortedLanguages(),
                     ),
                     Preference.PreferenceItem.SwitchPreference(
                         preference = subtitlesFilterSubLang,

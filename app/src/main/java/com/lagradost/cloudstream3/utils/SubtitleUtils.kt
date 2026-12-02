@@ -48,10 +48,14 @@ object SubtitleUtils {
         // We can't have the exact same file as a subtitle
         val isNotDisplayName = !name.equals(display, ignoreCase = true)
 
-        // Check if the file name starts with a cleaned version of the display name
-        val startsWithCleanDisplay = cleanDisplayName(name).startsWith(cleanDisplay, ignoreCase = true)
+        // Subtitles are stored as "<video name> [<language>].<ext>". Requiring an exact
+        // name or the " [" delimiter prevents deleting unrelated files such as
+        // "The Matrix Reloaded.srt" when deleting "The Matrix.mp4".
+        val subtitleBase = cleanDisplayName(name)
+        val matchesVideo = subtitleBase.equals(cleanDisplay, ignoreCase = true) ||
+            subtitleBase.startsWith("$cleanDisplay [", ignoreCase = true)
 
-        return hasValidExtension && isNotDisplayName && startsWithCleanDisplay
+        return hasValidExtension && isNotDisplayName && matchesVideo
     }
 
     fun cleanDisplayName(name: String): String {

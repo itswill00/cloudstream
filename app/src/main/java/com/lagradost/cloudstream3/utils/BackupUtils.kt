@@ -43,6 +43,7 @@ import kotlinx.serialization.Serializable
 import okhttp3.internal.closeQuietly
 import java.io.IOException
 import java.io.OutputStream
+import java.io.OutputStreamWriter
 import java.io.PrintWriter
 import java.lang.System.currentTimeMillis
 import java.text.SimpleDateFormat
@@ -69,6 +70,9 @@ object BackupUtils {
         // TODO proper getter for string res keys to ensure that they are updated
         "biometric_key", // can lock down users if backup is shared on a incompatible device
         "nginx_user", // Nginx user key
+
+        // Paths queued for deletion are local, arbitrary-path state and must never be restored.
+        "FILES_TO_DELETE_KEY",
 
         // No access rights after restore data from backup
         "download_path_key",
@@ -193,6 +197,10 @@ object BackupUtils {
             context.restoreMap(backupFile.datastore.stringSet)
         }
 
+        // Restored preferences bypass the in-memory delegates; drop them so the restored
+        // profile selection and account data actually take effect.
+        DataStoreHelper.reloadCaches()
+
         // Make sure the library is fresh
         for (api in AccountManager.syncApis) {
             api.requireLibraryRefresh = true
@@ -219,8 +227,10 @@ object BackupUtils {
             val stream = setupBackupStream(context, displayName)
 
             fileStream = stream.openNew()
-            printStream = PrintWriter(fileStream)
+            printStream = PrintWriter(OutputStreamWriter(fileStream, Charsets.UTF_8))
             printStream.print(backupFile.toJson())
+            printStream.flush()
+            if (printStream.checkError()) throw IOException("Failed to write backup")
             showToast(R.string.backup_success, Toast.LENGTH_LONG)
         } catch (e: Exception) {
             logError(e)

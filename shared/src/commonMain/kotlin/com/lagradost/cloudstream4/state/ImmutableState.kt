@@ -411,7 +411,7 @@ data class SearchableData<Key, Value>(
             return copy(
                 data = newData, filtered = newFiltered, sorted = addItemAt(
                     key = key,
-                    item = item,
+                    item = newItem,
                     data = newData,
                     sorted = sorted,
                     sortedBy = sortedBy

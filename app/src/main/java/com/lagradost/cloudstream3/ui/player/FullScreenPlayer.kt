@@ -509,6 +509,7 @@ open class FullScreenPlayer : AbstractPlayerFragment<FragmentPlayerBinding>(
 
     private fun showSubtitleOffsetDialog() {
         val ctx = context ?: return
+        val wasPlaying = player.getIsPlaying()
         // Pause player because the subtitles cannot be continuously updated to follow playback.
         player.handleEvent(
             CSPlayerEvent.Pause,
@@ -613,6 +614,8 @@ open class FullScreenPlayer : AbstractPlayerFragment<FragmentPlayerBinding>(
             dialog.setOnDismissListener {
                 selectSubtitlesDialog = null
                 activity?.hideSystemUI()
+                // Previously the player stayed paused forever after closing this dialog.
+                if (wasPlaying) player.handleEvent(CSPlayerEvent.Play, PlayerEventSource.UI)
             }
             applyBtt.setOnClickListener {
                 selectSubtitlesDialog = null

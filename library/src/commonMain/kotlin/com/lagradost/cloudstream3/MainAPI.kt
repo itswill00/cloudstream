@@ -2576,8 +2576,14 @@ constructor(
 fun Episode.addDate(date: String?, format: String = "yyyy-MM-dd") {
     if (date.isNullOrBlank()) return
     this.date = runCatching {
-        // First try standard ISO 8601 (e.g. "2026-01-01T12:30:00.000Z", "2026-05-17T14:35+02:00")
-        runCatching { Instant.parse(date).toEpochMilliseconds() }
+        // First try standard ISO 8601 (e.g. "2026-01-01T12:30:00.000Z", "2026-05-17T14:35+02:00").
+        // Only do this when the string has an explicit offset: Instant.parse otherwise
+        // interprets a local date-time as UTC, ignoring the device timezone.
+        val hasExplicitOffset = Regex("""(?:Z|[+-]\d{2}:?\d{2})$""").containsMatchIn(date)
+        runCatching {
+            if (!hasExplicitOffset) throw IllegalArgumentException("No explicit UTC offset")
+            Instant.parse(date).toEpochMilliseconds()
+        }
             .getOrElse {
                 val fmt = DateTimeComponents.Format { byUnicodePattern(format) }
 
@@ -2596,9 +2602,21 @@ fun Episode.addDate(date: String?, format: String = "yyyy-MM-dd") {
                  * 2. If it has time but no offset (e.g. "2026-05-17 14:35"), fall back to device timezone
                  * 3. If it's date-only (e.g. "2026-05-17"), use start of day in device timezone
                  */
-                runCatching { components.toInstantUsingOffset().toEpochMilliseconds() }
-                    .recoverCatching { components.toLocalDateTime().toInstant(TimeZone.currentSystemDefault()).toEpochMilliseconds() }
-                    .getOrElse { components.toLocalDate().atStartOfDayIn(TimeZone.currentSystemDefault()).toEpochMilliseconds() }
+                if (hasExplicitOffset) {
+                    components.toInstantUsingOffset().toEpochMilliseconds()
+                } else {
+                    // No offset in the input: interpret the wall-clock time in the device
+                    // timezone instead of silently treating it as UTC.
+                    runCatching {
+                        components.toLocalDateTime()
+                            .toInstant(TimeZone.currentSystemDefault())
+                            .toEpochMilliseconds()
+                    }.getOrElse {
+                        components.toLocalDate()
+                            .atStartOfDayIn(TimeZone.currentSystemDefault())
+                            .toEpochMilliseconds()
+                    }
+                }
             }
     }.onFailure { logError(it) }.getOrNull()
 }
@@ -2757,17 +2775,12 @@ fun isUpcoming(dateString: String?): Boolean {
         val fmt = DateTimeComponents.Format {
             year(); char('-'); monthNumber(); char('-'); day()
         }
-        val components = DateTimeComponents.parse(dateString ?: return false, fmt)
-        /**
-         * Try multiple conversions in order of precision, since the date string format
-         * may or may not include time and/or timezone offset information:
-         * 1. If the string has a UTC offset (e.g. "2026-05-17T14:35+02:00"), use it directly
-         * 2. If it has time but no offset (e.g. "2026-05-17T14:35"), fall back to device timezone
-         * 3. If it's date-only (e.g. "2026-05-17"), use start of day in device timezone
-         */
-        val instant = runCatching { components.toInstantUsingOffset() }
-            .recoverCatching { components.toLocalDateTime().toInstant(TimeZone.currentSystemDefault()) }
-            .getOrElse { components.toLocalDate().atStartOfDayIn(TimeZone.currentSystemDefault()) }
+        // Accept date-only values as well as ISO timestamps with time/offset; only the
+        // calendar day matters for release checks. DateTimeComponents.parse requires the
+        // whole string to match the date format, so strip any time component first.
+        val dateOnly = (dateString ?: return false).take(10)
+        val components = DateTimeComponents.parse(dateOnly, fmt)
+        val instant = components.toLocalDate().atStartOfDayIn(TimeZone.currentSystemDefault())
         Clock.System.now() < instant
     }.onFailure { logError(it) }.getOrElse { false }
 }

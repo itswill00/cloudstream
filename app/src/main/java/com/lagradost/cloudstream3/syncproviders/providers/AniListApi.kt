@@ -581,8 +581,8 @@ class AniListApi : SyncAPI() {
         @JsonProperty("episodes") @SerialName("episodes") val episodes: Int?,
         @JsonProperty("title") @SerialName("title") val title: Title,
         @JsonProperty("description") @SerialName("description") val description: String?,
-        @JsonProperty("coverImage") @SerialName("coverImage") val coverImage: CoverImage,
-        @JsonProperty("synonyms") @SerialName("synonyms") val synonyms: List<String>,
+        @JsonProperty("coverImage") @SerialName("coverImage") val coverImage: CoverImage? = null,
+        @JsonProperty("synonyms") @SerialName("synonyms") val synonyms: List<String>? = null,
         @JsonProperty("nextAiringEpisode") @SerialName("nextAiringEpisode") val nextAiringEpisode: SeasonNextAiringEpisode?,
     )
 
@@ -601,7 +601,7 @@ class AniListApi : SyncAPI() {
             return SyncAPI.LibraryItem(
                 // English title first
                 this.media.title.english ?: this.media.title.romaji
-                ?: this.media.synonyms.firstOrNull()
+                ?: this.media.synonyms?.firstOrNull()
                 ?: "",
                 "https://anilist.co/anime/${this.media.id}/",
                 this.media.id.toString(),
@@ -611,8 +611,8 @@ class AniListApi : SyncAPI() {
                 this.updatedAt?.toLong(),
                 "AniList",
                 TvType.Anime,
-                this.media.coverImage.extraLarge ?: this.media.coverImage.large
-                ?: this.media.coverImage.medium,
+                this.media.coverImage?.extraLarge ?: this.media.coverImage?.large
+                ?: this.media.coverImage?.medium,
                 null,
                 null,
                 this.media.seasonYear?.toYear(),
@@ -833,7 +833,7 @@ class AniListApi : SyncAPI() {
 
     @Serializable
     data class GraphQLErrorRoot(
-        @JsonProperty("errors") @SerialName("errors") val errors: List<GraphQLError>?,
+        @JsonProperty("errors") @SerialName("errors") val errors: List<GraphQLError>? = null,
     )
 
     private suspend fun getUser(token: AuthToken): AniListUser? {

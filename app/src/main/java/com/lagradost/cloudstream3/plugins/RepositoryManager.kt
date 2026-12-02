@@ -21,6 +21,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import java.io.File
+import java.io.IOException
 import java.nio.file.AtomicMoveNotSupportedException
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
@@ -190,6 +191,9 @@ object RepositoryManager {
         return list
     }
 
+    /** Hard cap so a broken or malicious repository cannot fill the device. */
+    private const val MAX_PLUGIN_SIZE = 64L * 1024 * 1024
+
     suspend fun downloadPluginToFile(
         context: Context,
         pluginUrl: String,
@@ -205,10 +209,25 @@ object RepositoryManager {
 
             val body = app.get(convertRawGitUrl(pluginUrl)).okhttpResponse.body
 
-            body.byteStream().use { body ->
-                tempFile.outputStream().use { fileSteam ->
-                    body.copyTo(fileSteam)
+            try {
+                body.byteStream().use { input ->
+                    tempFile.outputStream().use { output ->
+                        val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+                        var total = 0L
+                        while (true) {
+                            val read = input.read(buffer)
+                            if (read < 0) break
+                            total += read
+                            if (total > MAX_PLUGIN_SIZE) {
+                                throw IOException("Plugin '${file.name}' is larger than ${MAX_PLUGIN_SIZE / (1024 * 1024)} MiB")
+                            }
+                            output.write(buffer, 0, read)
+                        }
+                    }
                 }
+            } catch (t: Throwable) {
+                tempFile.delete()
+                throw t
             }
 
             if (expectedFileHash != null) {

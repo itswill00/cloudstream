@@ -4,6 +4,7 @@ import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import com.lagradost.cloudstream3.CloudStreamApp.Companion.removeKeys
 import com.lagradost.cloudstream3.MainActivity
+import com.lagradost.cloudstream3.syncproviders.AccountManager
 import com.lagradost.cloudstream3.utils.DataStoreHelper
 import com.lagradost.cloudstream4.state.ActionHandler
 import com.lagradost.cloudstream4.state.DefaultStateContainer
@@ -93,6 +94,9 @@ class AccountViewModel2(
             }
 
             is AccountAction.DeleteAccount -> {
+                // Remove the profile's preferences AND its per-provider auth tokens/ids,
+                // otherwise recreating the same index would inherit the old login.
+                AccountManager.removeAccountData(action.accountKeyIndex)
                 removeKeys(action.accountKeyIndex.toString())
 
                 /** If we remove the logged in account,

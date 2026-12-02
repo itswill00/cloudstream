@@ -51,18 +51,21 @@ import java.util.Locale
 fun LogcatDialog(dismiss: () -> Unit) {
     val list = remember { mutableStateOf(persistentListOf<LogcatItem>()) }
     var isLoading by remember { mutableStateOf(true) }
-    LaunchedEffect(dismiss) {
+    LaunchedEffect(Unit) {
         try {
             isLoading = true
 
-            // https://developer.android.com/studio/command-line/logcat
-            val process = Runtime.getRuntime().exec("logcat --binary -d")
-            val items = arrayListOf<LogcatItem>()
-            LogcatBinaryParser(process.inputStream).use { parser ->
-                while (true) {
-                    val item = parser.parseItem() ?: break
-                    items.add(item)
+            val items = withContext(Dispatchers.IO) {
+                // https://developer.android.com/studio/command-line/logcat
+                val process = Runtime.getRuntime().exec("logcat --binary -d")
+                val parsed = arrayListOf<LogcatItem>()
+                LogcatBinaryParser(process.inputStream).use { parser ->
+                    while (true) {
+                        val item = parser.parseItem() ?: break
+                        parsed.add(item)
+                    }
                 }
+                parsed
             }
 
             list.value = items.toPersistentList()

@@ -1,4 +1,5 @@
 import com.android.build.gradle.internal.cxx.configure.gradleLocalProperties
+import org.gradle.api.tasks.Optional
 import org.jetbrains.dokka.gradle.engine.parameters.KotlinPlatform
 import org.jetbrains.dokka.gradle.engine.parameters.VisibilityModifier
 import org.jetbrains.kotlin.gradle.dsl.JvmDefaultMode
@@ -18,10 +19,12 @@ val javaTarget = JvmTarget.fromTarget(libs.versions.jvmTarget.get())
 abstract class GenerateGitHashTask : DefaultTask() {
 
     @get:InputFile
+    @get:Optional
     @get:PathSensitive(PathSensitivity.RELATIVE)
     abstract val headFile: RegularFileProperty
 
     @get:InputDirectory
+    @get:Optional
     @get:PathSensitive(PathSensitivity.RELATIVE)
     abstract val headsDir: DirectoryProperty
 
@@ -85,16 +88,19 @@ android {
     }
 
     signingConfigs {
-        // We just use SIGNING_KEY_ALIAS here since it won't change
-        // so won't kill the configuration cache.
-        if (System.getenv("SIGNING_KEY_ALIAS") != null) {
-            create("prerelease") {
+        // SIGNING_STORE_FILE makes this usable outside GitHub Actions; the old
+        // $HOME/work/_temp/keystore lookup is kept for the upstream CI workflows.
+        val signingKeyAlias = System.getenv("SIGNING_KEY_ALIAS")
+        val signingStoreFile = System.getenv("SIGNING_STORE_FILE")?.let { file(it) }
+            ?: run {
                 val tmpFilePath = System.getProperty("user.home") + "/work/_temp/keystore/"
-                val prereleaseStoreFile: File? = File(tmpFilePath).listFiles()?.first()
-
-                storeFile = prereleaseStoreFile?.let { file(it) }
+                File(tmpFilePath).listFiles()?.firstOrNull()?.let { file(it) }
+            }
+        if (signingKeyAlias != null && signingStoreFile != null && signingStoreFile.exists()) {
+            create("release") {
+                storeFile = signingStoreFile
                 storePassword = System.getenv("SIGNING_STORE_PASSWORD")
-                keyAlias = System.getenv("SIGNING_KEY_ALIAS")
+                keyAlias = signingKeyAlias
                 keyPassword = System.getenv("SIGNING_KEY_PASSWORD")
             }
         }
@@ -147,6 +153,7 @@ android {
             isDebuggable = false
             isMinifyEnabled = false
             isShrinkResources = false
+            signingConfig = signingConfigs.findByName("release")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -170,10 +177,9 @@ android {
         create("prerelease") {
             dimension = "state"
             applicationIdSuffix = ".prerelease"
-            if (signingConfigs.names.contains("prerelease")) {
-                signingConfig = signingConfigs.getByName("prerelease")
-            } else {
-                logger.warn("No prerelease signing config!")
+            signingConfig = signingConfigs.findByName("release")
+            if (signingConfig == null) {
+                logger.warn("No release signing config, APK will be unsigned!")
             }
             versionNameSuffix = "-PRE"
             versionCode = (System.currentTimeMillis() / 60000).toInt()

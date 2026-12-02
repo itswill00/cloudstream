@@ -180,8 +180,17 @@ object DataStoreHelper {
     }
 
     const val TAG = "data_store_helper"
-    var accounts by PreferenceDelegate("$TAG/account", arrayOf<Account>())
-    var selectedKeyIndex by PreferenceDelegate("$TAG/account_key_index", 0)
+    private val accountsDelegate = PreferenceDelegate("$TAG/account", arrayOf<Account>())
+    var accounts by accountsDelegate
+    private val selectedKeyIndexDelegate = PreferenceDelegate("$TAG/account_key_index", 0)
+    var selectedKeyIndex by selectedKeyIndexDelegate
+
+    /** Invalidates cached profile state after a backup restore or profile switch. */
+    fun reloadCaches() {
+        accountsDelegate.invalidate()
+        selectedKeyIndexDelegate.invalidate()
+        AccountManager.reload()
+    }
     val currentAccount: String get() = selectedKeyIndex.toString()
 
     private val _selectedAccountNumberFlow = MutableStateFlow(0)
@@ -206,7 +215,7 @@ object DataStoreHelper {
     fun setAccount(account: Account, showToast : Boolean = true) {
         val homepage = currentHomePage
         selectedKeyIndex = account.keyIndex
-        AccountManager.updateAccountIds()
+        AccountManager.reload()
         if(showToast) {
             showToast(context?.getString(R.string.logged_account, account.name) ?: account.name)
         }

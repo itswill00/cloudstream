@@ -110,4 +110,10 @@ class TestViewModel : ViewModel() {
         scope?.cancel()
         scope = null
     }
+
+    override fun onCleared() {
+        // Leaving the test screen must not keep the whole test suite running.
+        stopTest()
+        super.onCleared()
+    }
 }

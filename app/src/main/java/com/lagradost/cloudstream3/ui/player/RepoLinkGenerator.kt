@@ -58,6 +58,12 @@ class RepoLinkGenerator(
                 false
             ).also {
                 cache[current.apiName to current.id] = it
+                // Keep this process-wide cache bounded; old episodes are never reused.
+                while (cache.size > 32) {
+                    val oldest = cache.keys.firstOrNull { key -> key != (current.apiName to current.id) }
+                        ?: break
+                    cache.remove(oldest)
+                }
             }
         }
 

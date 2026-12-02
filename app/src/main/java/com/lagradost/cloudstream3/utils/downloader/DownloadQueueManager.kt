@@ -50,10 +50,15 @@ object DownloadQueueManager {
     /** Start the queue, marks all queue objects as in progress.
      * Note that this may run twice without the service restarting
      * because MainActivity may be recreated. */
+    private val initialized = java.util.concurrent.atomic.AtomicBoolean(false)
+
     fun init(context: Context) {
-        ioSafe {
-            _queue.collect { queue ->
-                setKey(QUEUE_KEY, queue)
+        // MainActivity can be recreated; only one persistence collector must ever run.
+        if (initialized.compareAndSet(false, true)) {
+            ioSafe {
+                _queue.collect { queue ->
+                    setKey(QUEUE_KEY, queue)
+                }
             }
         }
 

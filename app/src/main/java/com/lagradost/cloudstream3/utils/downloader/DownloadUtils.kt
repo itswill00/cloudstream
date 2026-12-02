@@ -20,16 +20,17 @@ import com.lagradost.cloudstream3.utils.downloader.DownloadFileManagement.getFol
 import com.lagradost.cloudstream3.utils.txt
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.runBlocking
-import java.util.concurrent.ConcurrentHashMap
+import android.util.LruCache
 
 /** Separate object with helper functions for the downloader */
 object DownloadUtils {
-    private val cachedBitmaps = ConcurrentHashMap<String, Bitmap>()
+    // Bounded: posters are large and were previously retained for the whole process lifetime.
+    private val cachedBitmaps = LruCache<String, Bitmap>(16)
     internal fun Context.getImageBitmapFromUrl(
         url: String,
         headers: Map<String, String>? = null
     ): Bitmap? = safe {
-        cachedBitmaps[url]?.let {
+        cachedBitmaps.get(url)?.let {
             return@safe it
         }
 
@@ -51,7 +52,7 @@ object DownloadUtils {
         }
 
         bitmap?.let {
-            cachedBitmaps.putIfAbsent(url, it)
+            cachedBitmaps.put(url, it)
         }
 
         return@safe bitmap
@@ -103,7 +104,7 @@ object DownloadUtils {
             VideoDownloadManager.downloadThing(
                 context ?: return@ioSafe,
                 link,
-                "$fileName ${link.name}",
+                "$fileName [${link.name}]",
                 folder,
                 if (link.url.contains(".srt")) "srt" else "vtt",
                 false,

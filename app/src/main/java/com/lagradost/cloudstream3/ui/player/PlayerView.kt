@@ -486,6 +486,11 @@ class PlayerView @JvmOverloads constructor(
 
         SubtitlesFragment.applyStyleEvent -= subStyleListener
 
+        pipReceiver?.let { receiver ->
+            safe { (context as? Activity)?.unregisterReceiver(receiver) }
+        }
+        pipReceiver = null
+
         gestureHelper.release()
         autoHideHandler.removeCallbacksAndMessages(null)
 
@@ -501,18 +506,22 @@ class PlayerView @JvmOverloads constructor(
             if (isInPictureInPictureMode) {
                 // Hide the full-screen UI (controls, etc.) while in picture-in-picture mode.
                 piphide?.isVisible = false
+                pipReceiver?.let { old ->
+                    safe { activity?.unregisterReceiver(old) }
+                }
                 pipReceiver = object : BroadcastReceiver() {
                     override fun onReceive(context: Context, intent: Intent) {
                         if (ACTION_MEDIA_CONTROL != intent.action) return
-                        player.handleEvent(
-                            CSPlayerEvent.entries[intent.getIntExtra(EXTRA_CONTROL_TYPE, 0)],
-                            source = PlayerEventSource.UI
-                        )
+                        // Never index the enum directly: another app could send any int.
+                        val event = CSPlayerEvent.entries.getOrNull(
+                            intent.getIntExtra(EXTRA_CONTROL_TYPE, 0)
+                        ) ?: return
+                        player.handleEvent(event, source = PlayerEventSource.UI)
                     }
                 }
                 val filter = IntentFilter().apply { addAction(ACTION_MEDIA_CONTROL) }
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                    activity?.registerReceiver(pipReceiver, filter, Context.RECEIVER_EXPORTED)
+                    activity?.registerReceiver(pipReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
                 } else {
                     @SuppressLint("UnspecifiedRegisterReceiverFlag")
                     activity?.registerReceiver(pipReceiver, filter)

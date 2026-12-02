@@ -358,7 +358,10 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
                     } else if (safeURI(str)?.scheme == APP_STRING_PLAYER) {
                         val uri = str.toUri()
                         val name = uri.getQueryParameter("name")
-                        val url = URLDecoder.decode(uri.authority, "UTF-8")
+                        // `cloudstreamplayer:foo` has no authority; decoding null crashes.
+                        val authority = uri.authority ?: return false
+                        val url = runCatching { URLDecoder.decode(authority, "UTF-8") }
+                            .getOrElse { return false }
 
                         navigate(
                             R.id.global_to_navigation_player,
@@ -713,15 +716,31 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
     }
 
     override fun onDestroy() {
-        filesToDelete.forEach { path ->
-            val result = File(path).deleteRecursively()
-            if (result) {
-                Log.d(TAG, "Deleted temporary file: $path")
-            } else {
-                Log.d(TAG, "Failed to delete temporary file: $path")
+        val pendingDeletes = filesToDelete
+        filesToDelete = setOf()
+        // Never delete arbitrary paths: a restored backup could otherwise make the app
+        // recursively delete files it does not own. Only clean up inside our own dirs,
+        // and do it off the main thread so a large ExoPlayer cache cannot cause an ANR.
+        ioSafe {
+            pendingDeletes.forEach { path ->
+                val file = try {
+                    File(path).canonicalFile
+                } catch (_: Exception) {
+                    null
+                }
+                val roots = listOfNotNull(cacheDir, filesDir, externalCacheDir, this@MainActivity.getExternalFilesDir(null))
+                    .mapNotNull { runCatching { it.canonicalFile }.getOrNull() }
+                val isOwned = file != null && roots.any { root ->
+                    file.path == root.path || file.path.startsWith(root.path + File.separator)
+                }
+                if (file == null || !isOwned) {
+                    Log.d(TAG, "Refusing to delete non-app path: $path")
+                    return@forEach
+                }
+                val result = file.deleteRecursively()
+                Log.d(TAG, if (result) "Deleted temporary file: $path" else "Failed to delete temporary file: $path")
             }
         }
-        filesToDelete = setOf()
         val broadcastIntent = Intent()
         broadcastIntent.action = "restart_service"
         broadcastIntent.setClass(this, VideoDownloadRestartReceiver::class.java)
@@ -1350,8 +1369,6 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
                 }
             }
         }
-
-        ioSafe { SafeFile.check(this@MainActivity) }
 
         if (PluginManager.checkSafeModeFile()) {
             safe {
@@ -2000,7 +2017,7 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
         try {
             // this ensures that no unnecessary space is taken
             loadCache()
-            File(filesDir, "exoplayer").deleteRecursively() // old cache
+            ioSafe { File(filesDir, "exoplayer").deleteRecursively() } // old cache
             deleteFileOnExit(File(cacheDir, "exoplayer"))   // current cache
         } catch (e: Exception) {
             logError(e)

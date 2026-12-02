@@ -1,6 +1,7 @@
 package com.lagradost.cloudstream3.syncproviders
 
 import com.lagradost.cloudstream3.CloudStreamApp.Companion.getKey
+import com.lagradost.cloudstream3.CloudStreamApp.Companion.removeKey
 import com.lagradost.cloudstream3.CloudStreamApp.Companion.setKey
 import com.lagradost.cloudstream3.LoadResponse
 import com.lagradost.cloudstream3.syncproviders.providers.Addic7ed
@@ -31,8 +32,11 @@ abstract class AccountManager {
         val subSourceApi = SubSourceApi()
         val animeSkipApi = AnimeSkipAuth()
 
-        var cachedAccounts: MutableMap<String, Array<AuthData>>
-        var cachedAccountIds: MutableMap<String, Int>
+        var cachedAccounts: MutableMap<String, Array<AuthData>> = mutableMapOf()
+        var cachedAccountIds: MutableMap<String, Int> = mutableMapOf()
+
+        @Volatile
+        private var cachedAccountIndex: String? = null
 
         const val ACCOUNT_TOKEN = "auth_tokens"
         const val ACCOUNT_IDS = "auth_ids"
@@ -51,6 +55,7 @@ abstract class AccountManager {
             synchronized(cachedAccounts) {
                 cachedAccounts[prefix] = array
             }
+            cachedAccountIndex = DataStoreHelper.currentAccount
         }
 
         fun updateAccountsId(prefix: String, id: Int) {
@@ -59,6 +64,7 @@ abstract class AccountManager {
             synchronized(cachedAccountIds) {
                 cachedAccountIds[prefix] = id
             }
+            cachedAccountIndex = DataStoreHelper.currentAccount
         }
 
         val allApis = arrayOf(
@@ -74,24 +80,12 @@ abstract class AccountManager {
             SubtitleRepo(subSourceApi)
         )
 
-        fun updateAccountIds() {
-            val ids = mutableMapOf<String, Int>()
-            for (api in allApis) {
-                ids.put(
-                    api.idPrefix,
-                    getKey<Int>(
-                        ACCOUNT_IDS,
-                        "${api.idPrefix}/${DataStoreHelper.currentAccount}",
-                        NONE_ID
-                    ) ?: NONE_ID
-                )
-            }
-            synchronized(cachedAccountIds) {
-                cachedAccountIds = ids
-            }
-        }
-
-        init {
+        /**
+         * Rebuilds both auth caches for the currently selected local profile.
+         * Must be called whenever the selected profile changes or settings are restored,
+         * otherwise the previous profile's tokens stay visible.
+         */
+        fun reload() {
             val data = mutableMapOf<String, Array<AuthData>>()
             val ids = mutableMapOf<String, Int>()
             for (api in allApis) {
@@ -105,8 +99,34 @@ abstract class AccountManager {
                     ) ?: NONE_ID
                 )
             }
-            cachedAccounts = data
-            cachedAccountIds = ids
+            // Mutate the existing maps instead of replacing them: callers synchronize on
+            // these instances and would otherwise keep locking a stale map.
+            synchronized(cachedAccounts) {
+                cachedAccounts.clear()
+                cachedAccounts.putAll(data)
+            }
+            synchronized(cachedAccountIds) {
+                cachedAccountIds.clear()
+                cachedAccountIds.putAll(ids)
+            }
+            cachedAccountIndex = DataStoreHelper.currentAccount
+        }
+
+        /** Reloads if the selected profile changed since the caches were built. */
+        fun ensureCurrentAccount() {
+            if (cachedAccountIndex != DataStoreHelper.currentAccount) reload()
+        }
+
+        init {
+            reload()
+        }
+
+        /** Removes every persisted token/id belonging to a deleted local profile. */
+        fun removeAccountData(keyIndex: Int) {
+            for (api in allApis) {
+                removeKey(ACCOUNT_TOKEN, "${api.idPrefix}/$keyIndex")
+                removeKey(ACCOUNT_IDS, "${api.idPrefix}/$keyIndex")
+            }
         }
 
         // I do not want to place this in the init block as JVM initialization order is weird, and it may cause exceptions

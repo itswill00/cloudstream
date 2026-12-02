@@ -253,6 +253,7 @@ data class DerivedRepositoryState(
         if (downloadedAndDisabled != other.downloadedAndDisabled) return false
         if (notDownloaded != other.notDownloaded) return false
         if (!countOfTypes.contentEquals(other.countOfTypes)) return false
+        if (languageCount != other.languageCount) return false
         return true
     }
 
@@ -261,6 +262,7 @@ data class DerivedRepositoryState(
         result = 31 * result + downloadedAndDisabled
         result = 31 * result + notDownloaded
         result = 31 * result + countOfTypes.contentHashCode()
+        result = 31 * result + languageCount.hashCode()
         return result
     }
 
@@ -299,7 +301,11 @@ data class DerivedRepositoryState(
 
         val newCountOfTypes = countOfTypes.copyOf()
         for (type in value.info.tvTypes) {
-            newCountOfTypes[type.ordinal] = newCountOfTypes[type.ordinal] + 1
+            newCountOfTypes[type.ordinal] = (newCountOfTypes[type.ordinal] - 1).coerceAtLeast(0)
+        }
+        if (value.info.tvTypes.isEmpty()) {
+            newCountOfTypes[TvType.Others.ordinal] =
+                (newCountOfTypes[TvType.Others.ordinal] - 1).coerceAtLeast(0)
         }
         val language = if (value.info.language.isNullOrBlank()) "" else value.info.language
         val count = languageCount[language]?.minus(1) ?: 0
@@ -476,6 +482,8 @@ class ExtensionsViewModel2(
         uuid = localUuid,
         sortingOrder = -1,
     )
+    private var isInitialized = false
+
     private val repositoryDispatcher = MultiActiveQuery<Uuid>(dispatcher = Dispatchers.IO)
     private val downloadDispatcher = MultiActiveQuery<Uuid>(dispatcher = Dispatchers.IO)
     private val addRepositoryDispatcher = SingleActiveQuery(dispatcher = Dispatchers.IO)
@@ -503,6 +511,10 @@ class ExtensionsViewModel2(
 
             ExtensionsAction.Init -> {
                 viewModelScope.launch {
+                    // The screen is recreated on navigation; do not reload every repository
+                    // again just because the ViewModel survived.
+                    if (isInitialized) return@launch
+                    isInitialized = true
                     init()
                 }
             }

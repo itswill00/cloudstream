@@ -68,7 +68,12 @@ object DownloadFileManagement {
         context: Context,
         metadata: DownloadObjects.DownloadEpisodeMetadata
     ): String {
-        return getFileName(context, metadata.name, metadata.episode, metadata.season)
+        // Movies have no episode number/name; without this fallback every movie became
+        // "Episode null.mp4" in the same folder and overwrote the previous download.
+        val name = metadata.name ?: if (metadata.episode == null) {
+            metadata.mainName.ifBlank { context.getString(R.string.movies) }
+        } else null
+        return getFileName(context, name, metadata.episode, metadata.season)
     }
 
     internal fun getFileName(

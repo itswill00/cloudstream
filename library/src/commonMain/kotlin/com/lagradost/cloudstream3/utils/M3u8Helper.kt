@@ -73,6 +73,7 @@ object M3u8Helper2 {
     }
 
     private val ENCRYPTION_DETECTION_REGEX = Regex("#EXT-X-KEY:METHOD=([^,]+),")
+    private val MEDIA_SEQUENCE_REGEX = Regex("#EXT-X-MEDIA-SEQUENCE:(\\d+)")
     private val ENCRYPTION_URL_IV_REGEX =
         Regex("#EXT-X-KEY:METHOD=([^,]+),URI=\"([^\"]+)\"(?:,IV=(.*))?")
     private val QUALITY_REGEX =
@@ -95,8 +96,21 @@ object M3u8Helper2 {
         }
     }
 
-    private fun defaultIv(index: Int): ByteArray {
-        return toBytes16Big(index + 1)
+    private fun defaultIv(sequenceNumber: Int): ByteArray {
+        // RFC 8216: when EXT-X-KEY has no IV attribute, the IV is the 128-bit
+        // big-endian media sequence number of the segment (first segment = 0).
+        return toBytes16Big(sequenceNumber)
+    }
+
+    /** Parses an HLS IV attribute ("0x..." hex, 16 bytes) without throwing on bad input. */
+    private fun parseIv(raw: String?): ByteArray {
+        val cleaned = raw?.trim()?.removePrefix("0x")?.removePrefix("0X") ?: return byteArrayOf()
+        if (cleaned.length != 32) return byteArrayOf()
+        return try {
+            ByteArray(16) { i -> cleaned.substring(i * 2, i * 2 + 2).toInt(16).toByte() }
+        } catch (_: NumberFormatException) {
+            byteArrayOf()
+        }
     }
 
     @OptIn(DelicateCryptographyApi::class)
@@ -182,6 +196,7 @@ object M3u8Helper2 {
     data class LazyHlsDownloadData(
         private val encryptionData: ByteArray,
         private val encryptionIv: ByteArray,
+        private val mediaSequence: Int,
         val isEncrypted: Boolean,
         val allTsLinks: List<TsLink>,
         val relativeUrl: String,
@@ -205,7 +220,7 @@ object M3u8Helper2 {
                 } catch (e: IllegalArgumentException) {
                     return null
                 } catch (e: CancellationException) {
-                    return null
+                    throw e
                 } catch (t: Throwable) {
                     delay(failDelay)
                 }
@@ -224,7 +239,7 @@ object M3u8Helper2 {
                 } catch (e: IllegalArgumentException) {
                     return null
                 } catch (e: CancellationException) {
-                    return null
+                    throw e
                 } catch (t: Throwable) {
                     delay(failDelay)
                 }
@@ -248,7 +263,7 @@ object M3u8Helper2 {
             if (tsData.size < 128 && tsData.all { it >= 0 }) throw ErrorLoadingException("ASCII found instead of data")
 
             return if (isEncrypted) {
-                getDecrypted(encryptionData, tsData, encryptionIv, index)
+                getDecrypted(encryptionData, tsData, encryptionIv, mediaSequence + index)
             } else {
                 tsData
             }
@@ -331,7 +346,7 @@ object M3u8Helper2 {
             encryptionState = true
             val encryptionUrl = resolveUrl(playlistStream.streamUrl, match[2])
 
-            encryptionIv = match[3].encodeToByteArray()
+            encryptionIv = parseIv(match[3])
             val encryptionKeyResponse =
                 app.get(encryptionUrl, headers = playlistStream.headers, verify = false)
             val body = encryptionKeyResponse.body
@@ -340,6 +355,9 @@ object M3u8Helper2 {
         } else {
             encryptionState = false
         }
+
+        val mediaSequence = MEDIA_SEQUENCE_REGEX.find(playlistResponse)
+            ?.groupValues?.getOrNull(1)?.trim()?.toIntOrNull() ?: 0
 
         val relativeUrl = getParentLink(playlistStream.streamUrl)
         val allTsList = TS_EXTENSION_REGEX.findAll(playlistResponse + "\n").map { ts ->
@@ -353,6 +371,7 @@ object M3u8Helper2 {
         return LazyHlsDownloadData(
             encryptionData = encryptionData,
             encryptionIv = encryptionIv,
+            mediaSequence = mediaSequence,
             isEncrypted = encryptionState,
             allTsLinks = allTsList,
             relativeUrl = relativeUrl,

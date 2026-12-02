@@ -1,4 +1,5 @@
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
@@ -7,7 +8,12 @@ plugins {
 }
 
 kotlin {
-    jvm {}
+    jvm {
+        compilerOptions {
+            // Compose Multiplatform desktop artifacts are Java 11 bytecode.
+            jvmTarget.set(JvmTarget.JVM_11)
+        }
+    }
     sourceSets {
         jvmMain.dependencies {
             implementation(libs.bundles.compose)
@@ -35,9 +41,9 @@ compose.desktop {
         nativeDistributions {
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
             packageName = "CloudStream"
-            packageVersion = "1.0.0"
+            packageVersion = libs.versions.versionName.get()
 
-            val iconsRoot = project.file("desktop-icons")
+            val iconsRoot = project.file("src/desktop-icons")
             macOS {
                 // iconFile.set(iconsRoot.resolve("icon-mac.icns"))
             }

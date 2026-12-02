@@ -210,8 +210,8 @@ class KitsuApi: SyncAPI() {
             studio = null,
             genres = null,
             trailers = null,
-            startDate = LocalDate.parse(anime.startDate).toEpochDay(),
-            endDate = LocalDate.parse(anime.endDate).toEpochDay(),
+            startDate = anime.startDate?.let { runCatching { LocalDate.parse(it).toEpochDay() }.getOrNull() },
+            endDate = anime.endDate?.let { runCatching { LocalDate.parse(it).toEpochDay() }.getOrNull() },
             recommendations = null,
             nextSeason =null,
             prevSeason = null,
@@ -610,7 +610,9 @@ class KitsuApi: SyncAPI() {
         const val KITSU_CACHED_LIST: String = "kitsu_cached_list"
         private fun parseDateLong(string: String?): Long? {
             return try {
-                SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.getDefault()).parse(
+                SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSX", Locale.ROOT).also {
+            it.timeZone = java.util.TimeZone.getTimeZone("UTC")
+        }.parse(
                     string ?: return null
                 )?.time?.div(1000)
             } catch (_: Exception) {

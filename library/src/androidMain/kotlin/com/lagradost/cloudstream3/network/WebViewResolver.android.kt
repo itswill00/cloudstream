@@ -3,6 +3,7 @@ package com.lagradost.cloudstream3.network
 import android.annotation.SuppressLint
 import android.content.Context
 import android.net.http.SslError
+import android.os.Looper
 import android.webkit.*
 import com.lagradost.api.Log
 import com.lagradost.api.getContext
@@ -17,8 +18,16 @@ import com.lagradost.cloudstream3.utils.Coroutines.runOnMainThread
 import com.lagradost.nicehttp.requestCreator
 import io.ktor.http.Url
 import io.ktor.http.decodeURLPart
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
+import com.lagradost.cloudstream3.mvvm.launchSafe
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicReference
 import okhttp3.Interceptor
 import okhttp3.Request
 import okhttp3.Response
@@ -51,14 +60,31 @@ actual class WebViewResolver actual constructor(
 
         @JvmName("getWebViewUserAgent1")
         fun getWebViewUserAgent(): String? {
-            return webViewUserAgent ?: (getContext() as? Context)?.let { ctx ->
-                runBlocking {
-                    mainWork {
-                        WebView(ctx).settings.userAgentString.also { userAgent ->
-                            webViewUserAgent = userAgent
-                        }
-                    }
+            webViewUserAgent?.let { return it }
+            val ctx = getContext() as? Context ?: return null
+
+            fun readUserAgent(): String? {
+                val webView = WebView(ctx)
+                return try {
+                    webView.settings.userAgentString
+                } finally {
+                    // Never leak a throwaway WebView.
+                    webView.destroy()
                 }
+            }
+
+            return try {
+                val userAgent = if (Looper.myLooper() == Looper.getMainLooper()) {
+                    // Avoid runBlocking + withContext(Main) deadlocking on the main thread.
+                    readUserAgent()
+                } else {
+                    runBlocking { mainWork { readUserAgent() } }
+                }
+                webViewUserAgent = userAgent
+                userAgent
+            } catch (e: Exception) {
+                logError(e)
+                null
             }
         }
     }
@@ -105,26 +131,17 @@ actual class WebViewResolver actual constructor(
         val url = request.url.toString()
         val headers = request.headers
         Log.i(TAG, "Initial web-view request: $url")
-        var webView: WebView? = null
+
+        val fixedRequest = AtomicReference<Request?>(null)
         // Extra assurance it exits as it should.
-        var shouldExit = false
-
-        fun destroyWebView() {
-            main {
-                webView?.stopLoading()
-                webView?.destroy()
-                webView = null
-                shouldExit = true
-                Log.i(TAG, "Destroyed webview")
-            }
-        }
-
-        var fixedRequest: Request? = null
+        val shouldExit = AtomicBoolean(false)
+        val webViewRef = AtomicReference<WebView?>(null)
         val extraRequestList = atomicListOf<Request>()
 
-        main {
+        // Tie the WebView setup to a job we own, so it can always be cancelled and destroyed.
+        val setupJob = CoroutineScope(Dispatchers.Main).launchSafe {
             try {
-                webView = WebView(
+                val webView = WebView(
                     (getContext() as? Context)
                         ?: throw RuntimeException("No base context in WebViewResolver")
                 ).apply {
@@ -140,8 +157,9 @@ actual class WebViewResolver actual constructor(
                     // Blocks unnecessary images, remove if captcha fucks.
 //                    settings.blockNetworkImage = true
                 }
+                webViewRef.set(webView)
 
-                webView?.webViewClient = object : WebViewClient() {
+                webView.webViewClient = object : WebViewClient() {
                     override fun shouldInterceptRequest(
                         view: WebView,
                         request: WebResourceRequest
@@ -157,17 +175,17 @@ actual class WebViewResolver actual constructor(
                         }
 
                         if (interceptUrl.containsMatchIn(webViewUrl)) {
-                            fixedRequest = request.toRequest()?.also {
+                            fixedRequest.set(request.toRequest()?.also {
                                 requestCallBack(it)
-                            }
+                            })
                             Log.i(TAG, "Web-view request finished: $webViewUrl")
-                            destroyWebView()
+                            shouldExit.set(true)
                             return@runBlocking null
                         }
 
                         if (additionalUrls.any { it.containsMatchIn(webViewUrl) }) {
                             request.toRequest()?.also {
-                                if (requestCallBack(it)) destroyWebView()
+                                if (requestCallBack(it)) shouldExit.set(true)
                             }?.let(extraRequestList::add)
                         }
 
@@ -251,31 +269,47 @@ actual class WebViewResolver actual constructor(
                         handler: SslErrorHandler?,
                         error: SslError?
                     ) {
-                        handler?.proceed() // Ignore ssl issues
+                        // Never silently accept an invalid certificate: this WebView holds
+                        // provider session cookies and executes provider JavaScript.
+                        Log.e(TAG, "SSL error for ${error?.url}: ${error?.primaryError}")
+                        handler?.cancel()
                     }
                 }
-                webView?.loadUrl(url, headers.toMap())
+                webView.loadUrl(url, headers.toMap())
             } catch (e: Exception) {
                 logError(e)
             }
         }
 
-        var loop = 0
-        // Timeouts after this amount, 60s
-        val totalTime = timeout
-
         val delayTime = 100L
-
-        // A bit sloppy, but couldn't find a better way
-        while (loop < totalTime / delayTime && !shouldExit) {
-            if (fixedRequest != null) return fixedRequest to extraRequestList
-            delay(delayTime)
-            loop += 1
+        val totalTime = timeout
+        try {
+            var loop = 0
+            // A bit sloppy, but couldn't find a better way
+            while (loop < totalTime / delayTime && !shouldExit.get()) {
+                if (fixedRequest.get() != null) break
+                delay(delayTime)
+                loop += 1
+            }
+        } finally {
+            // Always release the WebView, including when the caller is cancelled or the
+            // setup job failed half-way. NonCancellable guarantees cleanup even on cancellation.
+            withContext(NonCancellable) {
+                setupJob.cancelAndJoin()
+                withContext(Dispatchers.Main) {
+                    webViewRef.getAndSet(null)?.let { webView ->
+                        webView.stopLoading()
+                        webView.destroy()
+                    }
+                    Log.i(TAG, "Destroyed webview")
+                }
+            }
         }
 
-        Log.i(TAG, "Web-view timeout after ${totalTime / 1000}s")
-        destroyWebView()
-        return fixedRequest to extraRequestList
+        if (fixedRequest.get() == null) {
+            Log.i(TAG, "Web-view timeout after ${totalTime / 1000}s")
+        }
+        return fixedRequest.get() to extraRequestList
     }
 }
 

@@ -5,8 +5,10 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
@@ -111,11 +113,12 @@ data class SingleActiveQuery(
     private val mutex: Mutex = Mutex(),
 ) {
     suspend fun cancel() {
-        mutex.withLock {
-            job?.cancel()
-            job?.join()
-            job = null
+        // Never hold the mutex while waiting for the job; its cancellation handlers may
+        // need the same mutex, which would deadlock.
+        val oldJob = mutex.withLock {
+            job.also { job = null }
         }
+        oldJob?.cancelAndJoin()
     }
 
     suspend fun launch(block: suspend CoroutineScope.() -> Unit) {
@@ -125,15 +128,16 @@ data class SingleActiveQuery(
                 withContext(dispatcher) {
                     block()
                 }
+            } catch (e: CancellationException) {
+                throw e
             } catch (_: Throwable) {
                 //logError(t)
             }
         }
-        mutex.withLock {
-            job?.cancel()
-            job?.join()
-            job = currentScope.launch(block = obj)
+        val oldJob = mutex.withLock {
+            job.also { job = currentScope.launch(block = obj) }
         }
+        oldJob?.cancelAndJoin()
     }
 }
 
@@ -145,52 +149,63 @@ data class MultiActiveQuery<T>(
     private val queries: MutableMap<T, Job> = mutableMapOf()
 ) {
     suspend fun cancelAll() {
-        mutex.withLock {
-            supervisor.cancelAndJoin()
-            queries.clear()
+        val oldSupervisor = mutex.withLock {
+            val old = supervisor
             supervisor = SupervisorJob()
+            // Detach every query from the new generation before cancelling, otherwise a
+            // finishing old job could remove a freshly launched job with the same label.
+            queries.clear()
+            old
         }
+        // Join outside the lock: each job's finally block takes the same mutex.
+        oldSupervisor.cancelAndJoin()
     }
 
     suspend fun cancelOne(label: T, message: String? = null) {
-        mutex.withLock {
-            queries.remove(label)?.let { job ->
-                if(message != null) {
-                    job.cancel(message)
-                } else {
-                    job.cancel()
-                }
-                job.join()
+        val oldJob = mutex.withLock { queries.remove(label) }
+        if (oldJob != null) {
+            if (message != null) {
+                oldJob.cancel(message)
+            } else {
+                oldJob.cancel()
             }
+            // Join outside the lock to avoid deadlocking with the job's cleanup.
+            oldJob.join()
         }
     }
 
     suspend fun launch(label: T, block: suspend CoroutineScope.() -> Unit) {
         val currentScope = CoroutineScope(currentCoroutineContext() + supervisor)
+        lateinit var newJob: Job
+        // LAZY guarantees newJob is assigned before the body (and its finally block) can run.
         val obj: suspend CoroutineScope.() -> Unit = {
             try {
                 withContext(dispatcher) {
                     block()
                 }
+            } catch (e: CancellationException) {
+                throw e
             } catch (_: Throwable) {
             } finally {
                 // This actually does not need a `withContext(NonCancellable)`, because if this gets
                 // canceled the callee will also clear this key. This means that it is free to skip
                 // in case of cancellation
                 mutex.withLock {
-                    // Clean up the key so we do not leek shit
-                    queries.remove(label)
+                    // Only remove our own entry, never a newer job with the same label.
+                    if (queries[label] === newJob) {
+                        queries.remove(label)
+                    }
                 }
             }
         }
+        newJob = currentScope.launch(start = CoroutineStart.LAZY, block = obj)
 
-        mutex.withLock {
-            queries[label]?.let { activeJob ->
-                activeJob.cancel()
-                activeJob.join()
-            }
-            queries[label] = currentScope.launch(block = obj)
+        val oldJob = mutex.withLock {
+            queries.put(label, newJob)?.also { it.cancel() }
         }
+        newJob.start()
+        // Do not hold the mutex while waiting for the replaced job.
+        oldJob?.join()
     }
 }
 

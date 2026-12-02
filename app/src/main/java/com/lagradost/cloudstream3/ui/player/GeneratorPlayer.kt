@@ -158,6 +158,10 @@ class GeneratorPlayer : FullScreenPlayer() {
             Log.i(TAG, "newInstance = $syncData")
             val uuid = UUID.randomUUID().toString()
             generators[uuid] = generator
+            // Safety net: never let the registry grow without bound if a screen is leaked.
+            while (generators.size > 8) {
+                generators.keys.firstOrNull()?.let(generators::remove)
+            }
             return Bundle().apply {
                 putString("uuid", uuid)
                 putInt("index", index)
@@ -366,7 +370,8 @@ class GeneratorPlayer : FullScreenPlayer() {
                             val preview = this@GeneratorPlayer.player.getPreview(0.5f)
                             if (preview != null) {
                                 callback.onBitmap(preview)
-                                return@repeat
+                                // Stop retrying once a preview was delivered.
+                                return@ioSafe
                             }
                             delay(1000L)
                         }
@@ -1714,6 +1719,9 @@ class GeneratorPlayer : FullScreenPlayer() {
     }
 
     override fun onDestroy() {
+        if (isRemoving || activity?.isFinishing == true) {
+            arguments?.getString("uuid")?.let(generators::remove)
+        }
         ResultFragment.updateUI()
         currentVerifyLink?.cancel()
         super.onDestroy()

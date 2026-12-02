@@ -61,7 +61,7 @@ Our documentation provides the steps to install and configure CloudStream for yo
 <a id="contributing"></a>
 
 ## Contributing:
-We **happily** accept any contributions to our project. To find out where you can start contributing towards the project, please look [at our issues tab](/cloudstream/issues)
+We **happily** accept any contributions to our project. To find out where you can start contributing towards the project, please look [at our issues tab](/recloudstream/cloudstream/issues)
 
 
 
