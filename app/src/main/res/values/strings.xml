@@ -521,6 +521,7 @@
     <string name="setup_done">Done</string>
     <string name="extensions">Extensions</string>
     <string name="add_repository">Add repository</string>
+    <string name="add_repository_confirm">Only add repositories you trust. Repositories can install executable extensions that run with StreamNest\'s permissions.</string>
     <string name="repository_name_hint">Repository name (Optional)</string>
     <string name="repository_url_hint">Repository URL or Shortcode</string>
     <string name="plugin_loaded">Plugin Loaded</string>

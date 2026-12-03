@@ -292,11 +292,23 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
                 // Invalid URIs can crash
                 fun safeURI(uri: String) = safe { URI(uri) }
 
+                fun confirmAddRepository(repoUrl: String) {
+                    val host = activity ?: return
+                    AlertDialog.Builder(host)
+                        .setTitle(R.string.add_repository)
+                        .setMessage(host.getString(R.string.add_repository_confirm) + "\n\n" + repoUrl)
+                        .setPositiveButton(R.string.add_repository) { _, _ ->
+                            host.loadRepository(repoUrl)
+                        }
+                        .setNegativeButton(R.string.cancel, null)
+                        .show()
+                }
+
                 if (str != null && this != null) {
                     if (str.startsWith("https://cs.repo")) {
                         val realUrl = "https://" + str.substringAfter("?")
                         println("Repository url: $realUrl")
-                        loadRepository(realUrl)
+                        confirmAddRepository(realUrl)
                         return true
                     } else if (str.contains(APP_STRING)) {
                         for (api in AccountManager.allApis) {
@@ -338,7 +350,7 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
                         }
                     } else if (safeURI(str)?.scheme == APP_STRING_REPO) {
                         val url = str.replaceFirst(APP_STRING_REPO, "https")
-                        loadRepository(url)
+                        confirmAddRepository(url)
                         return true
                     } else if (safeURI(str)?.scheme == APP_STRING_SEARCH) {
                         val query = str.substringAfter("$APP_STRING_SEARCH://")
