@@ -10,7 +10,7 @@
 
 - **Hardened:** no global TLS bypass, no Android auto-backup of OAuth tokens, PIN-protected profile deletion, bounded WebViews/players, scoped plugin installs.
 - **Faster and lighter:** player/WebView/preview leaks fixed, bounded caches, off-main-thread work.
-- **Polished:** StreamNest icon and accent, TalkBack labels, account header feedback, clearer empty states.
+- **Polished:** StreamNest brand hero, redesigned home/search/library surfaces, labelled navigation, Sora typography, theme-aware skeletons and TalkBack labels.
 - **Fork-aware updates:** the in-app updater reads releases from this repository, not upstream.
 - **Audited:** every release is built from a clean tree with unit and library tests.
 

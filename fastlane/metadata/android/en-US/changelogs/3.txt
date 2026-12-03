@@ -1,0 +1,4 @@
+- New StreamNest home: brand hero, rounded search pill and redesigned poster cards
+- Search and library rebuilt with StreamNest surfaces and a teal active tab
+- Labelled bottom navigation with a teal active pill
+- Theme-aware loading skeletons and branded empty states
