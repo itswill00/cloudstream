@@ -14,6 +14,7 @@ import androidx.core.content.edit
 import androidx.preference.PreferenceManager
 import com.fasterxml.jackson.annotation.JsonProperty
 import com.lagradost.cloudstream3.BuildConfig
+import com.lagradost.cloudstream3.ErrorLoadingException
 import com.lagradost.cloudstream3.CommonActivity.showToast
 import com.lagradost.cloudstream3.MainActivity.Companion.deleteFileOnExit
 import com.lagradost.cloudstream3.R
@@ -21,10 +22,10 @@ import com.lagradost.cloudstream3.app
 import com.lagradost.cloudstream3.mvvm.logError
 import com.lagradost.cloudstream3.mvvm.safe
 import com.lagradost.cloudstream3.services.PackageInstallerService
+import com.lagradost.cloudstream3.ui.settings.ApkUpdater
 import com.lagradost.cloudstream3.utils.AppContextUtils.setDefaultFocus
 import com.lagradost.cloudstream3.utils.AppUtils.parseJson
 import com.lagradost.cloudstream3.utils.Coroutines.ioSafe
-import com.lagradost.cloudstream3.utils.GitInfo.currentCommitHash
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.SerialName
@@ -67,11 +68,6 @@ object InAppUpdater {
         @JsonProperty("sha") @SerialName("sha") val sha: String, // SHA-256 hash
         @JsonProperty("type") @SerialName("type") val type: String,
         @JsonProperty("url") @SerialName("url") val url: String,
-    )
-
-    @Serializable
-    private data class GithubTag(
-        @JsonProperty("object") @SerialName("object") val githubObject: GithubObject,
     )
 
     @Serializable
@@ -151,36 +147,45 @@ object InAppUpdater {
     }
 
     private suspend fun Activity.getPreReleaseUpdate(): Update {
-        val tagUrl =
-            "https://api.github.com/repos/$GITHUB_USER_NAME/$GITHUB_REPO/git/ref/tags/pre-release"
         val releaseUrl = "https://api.github.com/repos/$GITHUB_USER_NAME/$GITHUB_REPO/releases"
         val headers = mapOf("Accept" to "application/vnd.github.v3+json")
         val response = parseJson<Array<GithubRelease>>(
             app.get(releaseUrl, headers = headers).text
         ).toList()
 
-        val found = response.lastOrNull { rel ->
-            rel.prerelease || rel.tagName == "pre-release"
-        }
+        val versionRegex = Regex("""(.*?((\d+)\.(\d+)\.(\d+))\.apk)""")
+        val versionRegexLocal = Regex("""(.*?((\d+)\.(\d+)\.(\d+)).*)""")
 
-        val foundAsset = found?.assets?.filter { it ->
+        // The fork publishes prereleases as ordinary GitHub prereleases; there is no
+        // special "pre-release" tag. GitHub returns the newest release first.
+        val found = response.firstOrNull { it.prerelease }
+        val foundAsset = found?.assets?.firstOrNull {
             it.contentType == "application/vnd.android.package-archive"
-        }?.getOrNull(0)
+        }
+        val foundVersion = foundAsset?.let { versionRegex.find(it.name)?.groupValues }
 
-        if (foundAsset == null) {
+        if (found == null || foundAsset == null || foundVersion == null) {
             return Update(false, null, null, null, null)
         }
 
-        val tagResponse = parseJson<GithubTag>(app.get(tagUrl, headers = headers).text)
-        val updateCommitHash = tagResponse.githubObject.sha.trim().take(7)
-        Log.d(LOG_TAG, "Fetched GitHub tag: $updateCommitHash")
+        val currentVersionName = packageName?.let {
+            packageManager.getPackageInfo(it, 0).versionName
+        }
+        val currentScore = currentVersionName?.let {
+            versionRegexLocal.find(it)?.groupValues
+        }?.let {
+            it[3].toInt() * 100_000_000 + it[4].toInt() * 10_000 + it[5].toInt()
+        }
+        val newScore = foundVersion[3].toInt() * 100_000_000 +
+            foundVersion[4].toInt() * 10_000 +
+            foundVersion[5].toInt()
 
         return Update(
-            currentCommitHash() != updateCommitHash,
-            foundAsset.browserDownloadUrl,
-            updateCommitHash,
-            found.body,
-            found.nodeId
+            shouldUpdate = currentScore == null || currentScore < newScore,
+            updateURL = foundAsset.browserDownloadUrl,
+            updateVersion = foundVersion[2],
+            changelog = found.body,
+            updateNodeId = found.nodeId,
         )
     }
 
@@ -189,7 +194,7 @@ object InAppUpdater {
     private suspend fun Activity.downloadUpdate(url: String): Boolean {
         try {
             Log.d(LOG_TAG, "Downloading update: $url")
-            val appUpdateName = "CloudStream"
+            val appUpdateName = "StreamNest"
             val appUpdateSuffix = "apk"
 
             // Delete all old updates
@@ -203,6 +208,10 @@ object InAppUpdater {
             updateLock.withLock {
                 sink.writeAll(app.get(url).body.source())
                 sink.close()
+                if (!ApkUpdater.verifyDownloadedApk(this, downloadedFile)) {
+                    downloadedFile.delete()
+                    throw ErrorLoadingException("Downloaded APK signature does not match this app")
+                }
                 openApk(this, Uri.fromFile(downloadedFile))
             }
 

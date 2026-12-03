@@ -96,7 +96,7 @@ object ApkUpdater : AppUpdater {
     }
 
     @Suppress("DEPRECATION")
-    private fun verifyDownloadedApk(context: Context, file: File): Boolean {
+    fun verifyDownloadedApk(context: Context, file: File): Boolean {
         if (!file.exists() || file.length() == 0L) return false
         return try {
             val flags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
