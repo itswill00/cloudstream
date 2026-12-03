@@ -140,12 +140,12 @@
             android:paddingHorizontal="5dp"
             app:tabGravity="center"
             app:tabIndicator="@drawable/indicator_background"
-            app:tabIndicatorColor="?attr/white"
+            app:tabIndicatorColor="?attr/colorPrimary"
             app:tabIndicatorGravity="center"
             app:tabIndicatorHeight="30dp"
             app:tabMode="scrollable"
             app:tabRippleColor="?attr/textColor"
-            app:tabSelectedTextColor="?attr/primaryBlackBackground"
+            app:tabSelectedTextColor="?attr/colorOnPrimary"
             app:tabTextAppearance="@style/TabNoCaps"
             app:tabTextColor="?attr/textColor" />
     </com.google.android.material.appbar.AppBarLayout>
