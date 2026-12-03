@@ -3,6 +3,11 @@
     <color name="colorPrimary">#14B8A6</color>
     <color name="colorPrimarySecond">@color/colorPrimary</color>
     <color name="colorSearch">#182131</color> <!--#3444D1 @color/itemBackground-->
+    <color name="surfaceStroke">#22304A</color>
+    <color name="surfaceElevated">#1A2436</color>
+    <color name="surfaceScrim">#0B1220</color>
+    <color name="badgeScrim">#B30B1220</color>
+    <color name="tealSoft">#3314B8A6</color>
     <color name="colorOngoing">#F59E0B</color> <!--FF8181-->
     <color name="colorPrimaryDark">#0F766E</color>
     <color name="colorAccent">#F59E0B</color> <!-- 818fff-->
