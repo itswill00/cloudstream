@@ -1,0 +1,4 @@
+- Library header no longer scrolls over the poster grid
+- Search suggestions stay below the header instead of covering content
+- Settings gets a StreamNest title, source picker fixed, downloads empty state branded
+- Player overlay buttons and speed dialog use the new radii and Sora type
