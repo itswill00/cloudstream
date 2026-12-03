@@ -245,7 +245,7 @@
                     android:layout_height="26dp"
                     android:layout_margin="@dimen/result_padding"
                     android:layout_marginBottom="@dimen/loading_margin"
-                    android:background="@color/grayShimmer"
+                    android:background="?attr/iconGrayBackground"
                     app:cardCornerRadius="@dimen/loading_radius"
                     tools:ignore="ContentDescription" />
             </LinearLayout>

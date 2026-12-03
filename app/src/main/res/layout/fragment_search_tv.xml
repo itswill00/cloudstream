@@ -85,8 +85,8 @@
                             android:layout_height="20dp"
                             android:layout_gravity="center|end"
                             android:layout_marginEnd="8dp"
-                            android:foregroundTint="@color/white"
-                            android:progressTint="@color/white">
+                            android:foregroundTint="?attr/colorPrimary"
+                            android:progressTint="?attr/colorPrimary">
 
                         </androidx.core.widget.ContentLoadingProgressBar>
                         <!--app:queryHint="@string/search_hint"

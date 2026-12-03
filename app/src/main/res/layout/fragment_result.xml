@@ -163,7 +163,7 @@
                         <androidx.cardview.widget.CardView
                             android:layout_width="match_parent"
                             android:layout_height="150dp"
-                            android:background="@color/grayShimmer"
+                            android:background="?attr/iconGrayBackground"
                             android:foreground="@drawable/outline_drawable"
                             app:cardCornerRadius="@dimen/loading_radius" />
                     </LinearLayout>

@@ -9,7 +9,7 @@
     android:layout_margin="5dp"
     android:focusable="true"
     android:foreground="@drawable/outline_drawable"
-    app:cardBackgroundColor="@color/transparent"
+    app:cardBackgroundColor="?attr/boxItemBackground"
     app:cardCornerRadius="@dimen/rounded_image_radius"
     app:cardElevation="0dp">
 
