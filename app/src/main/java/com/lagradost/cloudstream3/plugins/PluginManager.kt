@@ -186,7 +186,35 @@ object PluginManager {
     private val CLOUD_STREAM_FOLDER =
         Environment.getExternalStorageDirectory().absolutePath + "/Cloudstream3/"
 
-    private val LOCAL_PLUGINS_PATH = CLOUD_STREAM_FOLDER + "plugins"
+    private const val LOCAL_PLUGINS_MIGRATED_KEY = "local_plugins_migrated_v2"
+
+    /**
+     * Local plugins live in app-specific external storage. Previously they were loaded
+     * from /sdcard/Cloudstream3/plugins, which any app with legacy storage access could
+     * write to and get code executed with StreamNest's UID.
+     */
+    private fun getLocalPluginsDir(context: Context): File {
+        val base = context.getExternalFilesDir(null) ?: context.filesDir
+        return File(base, "local_plugins")
+    }
+
+    /** Copies plugins dropped in the legacy world-writable folder once, then ignores it. */
+    private fun migrateLegacyLocalPlugins(context: Context, destination: File) {
+        if (getKey<Boolean>(LOCAL_PLUGINS_MIGRATED_KEY) == true) return
+        val legacy = File(CLOUD_STREAM_FOLDER, "plugins")
+        if (legacy.isDirectory) {
+            legacy.listFiles()?.forEach { file ->
+                if (file.isFile && (file.extension == "cs3" || file.extension == "zip")) {
+                    runCatching {
+                        destination.mkdirs()
+                        val target = File(destination, file.name)
+                        if (!target.exists()) file.copyTo(target)
+                    }.onFailure { logError(it) }
+                }
+            }
+        }
+        setKey(LOCAL_PLUGINS_MIGRATED_KEY, true)
+    }
 
     var currentlyLoading: String? = null
 
@@ -506,7 +534,8 @@ object PluginManager {
     suspend fun ___DO_NOT_CALL_FROM_A_PLUGIN_loadAllLocalPlugins(context: Context, forceReload: Boolean) {
         assertNonRecursiveCallstack()
 
-        val dir = File(LOCAL_PLUGINS_PATH)
+        val dir = getLocalPluginsDir(context)
+        migrateLegacyLocalPlugins(context, dir)
 
         if (!dir.exists()) {
             val res = dir.mkdirs()
@@ -522,7 +551,7 @@ object PluginManager {
         val sortedPlugins = dir.listFiles()
         // Always sort plugins alphabetically for reproducible results
 
-        Log.d(TAG, "Files in '${LOCAL_PLUGINS_PATH}' folder: ${sortedPlugins?.size}")
+        Log.d(TAG, "Files in '${dir.absolutePath}' folder: ${sortedPlugins?.size}")
 
         // Use app-specific external files directory and copy the file there.
         // We have to do this because on Android 14+, it otherwise gives SecurityException
