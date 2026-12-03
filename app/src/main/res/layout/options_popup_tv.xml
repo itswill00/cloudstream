@@ -38,7 +38,8 @@
             android:id="@+id/listview1"
             android:requiresFadingEdge="vertical"
             tools:listitem="@layout/sort_bottom_single_choice_color"
-            android:layout_width="match_parent"
+            android:layout_width="0dp"
             android:layout_height="match_parent"
+            android:layout_weight="1"
             android:layout_rowWeight="1" />
 </LinearLayout>

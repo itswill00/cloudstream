@@ -82,11 +82,12 @@
 
         <TextView
             android:id="@+id/episode_text"
-            android:layout_width="match_parent"
+            android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_gravity="center_vertical"
             android:layout_marginStart="10dp"
-            android:layout_marginEnd="50dp"
+            android:layout_marginEnd="8dp"
+            android:layout_weight="1"
             android:ellipsize="marquee"
 
             android:gravity="center_vertical"
@@ -103,7 +104,7 @@
             android:layout_width="@dimen/download_size"
             android:layout_height="@dimen/download_size"
             android:layout_gravity="center_vertical|end"
-            android:layout_marginStart="-60dp"
+            android:layout_marginEnd="6dp"
             android:background="?selectableItemBackgroundBorderless"
             android:padding="10dp" />
 

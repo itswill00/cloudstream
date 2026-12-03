@@ -207,16 +207,19 @@ https://developer.android.com/design/ui/tv/samples/jet-fit
 
                 <LinearLayout
                     android:id="@+id/result_next_airing_holder"
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_gravity="start"
                     android:orientation="horizontal">
 
                     <TextView
                         android:id="@+id/result_next_airing"
-                        android:layout_width="wrap_content"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_marginEnd="5dp"
+                        android:layout_weight="1"
+                        android:ellipsize="end"
+                        android:maxLines="2"
                         android:gravity="start"
                         android:textColor="?attr/grayTextColor"
                         android:textSize="17sp"
@@ -225,7 +228,7 @@ https://developer.android.com/design/ui/tv/samples/jet-fit
 
                     <TextView
                         android:id="@+id/result_next_airing_time"
-                        android:layout_width="match_parent"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:gravity="start"
                         android:textColor="?attr/textColor"
