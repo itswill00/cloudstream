@@ -744,14 +744,36 @@ object ExtensionsScreen : Screen {
             } else {
                 if (state.repositories.sorted.isEmpty()) {
                     item {
-                        Text(
-                            text = stringResource(R.string.blank_repo_message),
+                        Column(
                             modifier = Modifier
-                                .secondaryItemAlpha()
                                 .fillMaxWidth()
-                                .padding(20.dp),
-                            textAlign = TextAlign.Center
-                        )
+                                .padding(horizontal = 20.dp, vertical = 12.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Text(
+                                text = stringResource(R.string.blank_repo_message),
+                                modifier = Modifier.secondaryItemAlpha(),
+                                textAlign = TextAlign.Center
+                            )
+                            Spacer(modifier = Modifier.padding(top = 12.dp))
+                            Text(
+                                text = stringResource(R.string.setup_hint),
+                                style = MaterialTheme.typography.titleMedium
+                            )
+                            Spacer(modifier = Modifier.padding(top = 8.dp))
+                            Text(
+                                text = stringResource(R.string.setup_step_add_repo),
+                                modifier = Modifier.secondaryItemAlpha()
+                            )
+                            Text(
+                                text = stringResource(R.string.setup_step_install),
+                                modifier = Modifier.secondaryItemAlpha()
+                            )
+                            Text(
+                                text = stringResource(R.string.setup_step_play),
+                                modifier = Modifier.secondaryItemAlpha()
+                            )
+                        }
                     }
                     item {
                         val scope = rememberCoroutineScope()

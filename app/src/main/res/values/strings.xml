@@ -188,6 +188,10 @@
     <string name="backup_failed">Storage permissions missing. Please try again.</string>
     <string name="backup_failed_error_format">Error backing up %s</string>
     <string name="search">Search</string>
+    <string name="setup_hint">StreamNest ships without video providers.</string>
+    <string name="setup_step_add_repo">1. Add a repository you trust</string>
+    <string name="setup_step_install">2. Install the providers you need</string>
+    <string name="setup_step_play">3. Open a title and press play</string>
     <string name="install_local_plugin">Install local plugin</string>
     <string name="local_plugin_installed">Plugin installed</string>
     <string name="local_plugin_failed">Invalid plugin file</string>
