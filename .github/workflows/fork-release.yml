@@ -17,7 +17,7 @@ concurrency:
 jobs:
   release:
     # Never run this release path on the upstream repository.
-    if: github.repository == 'itswill00/cloudstream'
+    if: github.repository == 'itswill00/streamnest'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

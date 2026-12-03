@@ -4,7 +4,7 @@
 
 > By default StreamNest ships without any video sources. Install extensions/repositories to add providers. Do not use extensions that host copyrighted media without permission.
 
-[![Latest release](https://img.shields.io/github/v/release/itswill00/cloudstream?label=download&style=for-the-badge)](https://github.com/itswill00/cloudstream/releases/latest)
+[![Latest release](https://img.shields.io/github/v/release/itswill00/streamnest?label=download&style=for-the-badge)](https://github.com/itswill00/streamnest/releases/latest)
 
 ## Why this fork?
 
@@ -18,7 +18,7 @@ Upstream CloudStream remains the source of the extension ecosystem and documenta
 
 ## Install
 
-1. Download `StreamNest-<version>.apk` from [Releases](https://github.com/itswill00/cloudstream/releases/latest).
+1. Download `StreamNest-<version>.apk` from [Releases](https://github.com/itswill00/streamnest/releases/latest).
 2. Allow installation from your browser/file manager when prompted.
 3. Open StreamNest → **Extensions** → add a repository → install the providers you use.
 
@@ -69,7 +69,7 @@ The plugin API and extractor API are inherited from CloudStream. Use the upstrea
 
 ## Contributing
 
-Issues and pull requests for the fork belong here: <https://github.com/itswill00/cloudstream/issues>.
+Issues and pull requests for the fork belong here: <https://github.com/itswill00/streamnest/issues>.
 
 - One logical change per commit, Conventional Commits.
 - Run the checks above; do not commit keystores, `local.properties`, or API keys.

@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   test:
-    if: github.repository == 'itswill00/cloudstream'
+    if: github.repository == 'itswill00/streamnest'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

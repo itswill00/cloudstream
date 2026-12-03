@@ -475,7 +475,7 @@ class ExtensionsViewModel2(
         info = RepositoryInfo(
             iconUrl = null,
             name = "Local plugins",
-            url = "https://github.com/itswill00/cloudstream",
+            url = "https://github.com/itswill00/streamnest",
             description = "Locally installed plugins"
         ),
         status = RepositoryStatus.Success,

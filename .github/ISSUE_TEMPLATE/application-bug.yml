@@ -86,7 +86,7 @@ body:
           required: true
         - label: I have written a short but informative title.
           required: true
-        - label: I have updated StreamNest to the **[latest release](https://github.com/itswill00/cloudstream/releases/latest)**.
+        - label: I have updated StreamNest to the **[latest release](https://github.com/itswill00/streamnest/releases/latest)**.
           required: true
         - label: I will fill out all of the requested information in this form.
           required: true

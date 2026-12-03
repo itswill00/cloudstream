@@ -359,7 +359,7 @@ dokka {
 
             sourceLink {
                 localDirectory = file("..")
-                remoteUrl("https://github.com/itswill00/cloudstream/tree/master")
+                remoteUrl("https://github.com/itswill00/streamnest/tree/master")
                 remoteLineSuffix = "#L"
             }
         }
