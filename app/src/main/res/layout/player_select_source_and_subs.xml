@@ -18,7 +18,7 @@
         <LinearLayout
             android:id="@+id/sort_sources_holder"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="match_parent"
             android:layout_weight="50"
             android:orientation="vertical">
 
@@ -64,7 +64,8 @@
             <ListView
                 android:id="@+id/sort_providers"
                 android:layout_width="match_parent"
-                android:layout_height="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
                 android:layout_rowWeight="1"
                 android:background="?attr/primaryBlackBackground"
                 android:listSelector="@drawable/outline_drawable_forced"
@@ -79,7 +80,7 @@
         <LinearLayout
             android:id="@+id/sort_subtitles_holder"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="match_parent"
             android:layout_weight="50"
             android:orientation="vertical">
 
@@ -155,13 +156,14 @@
 
             <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
                 android:baselineAligned="false"
                 android:orientation="horizontal">
 
                 <ListView
                     android:id="@+id/sort_subtitles"
-                    android:layout_width="match_parent"
+                    android:layout_width="0dp"
                     android:layout_height="match_parent"
                     android:layout_rowWeight="1"
                     android:layout_weight="1"
@@ -178,7 +180,7 @@
 
                 <ListView
                     android:id="@+id/sort_subtitles_options"
-                    android:layout_width="match_parent"
+                    android:layout_width="0dp"
                     android:layout_height="match_parent"
                     android:layout_rowWeight="1"
                     android:layout_weight="1"

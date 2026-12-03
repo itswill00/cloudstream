@@ -17,7 +17,7 @@
         <LinearLayout
                 android:id="@+id/video_tracks_holder"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
+                android:layout_height="match_parent"
                 android:layout_weight="50"
                 android:orientation="vertical">
 
@@ -39,7 +39,8 @@
                     android:requiresFadingEdge="vertical"
                     android:id="@+id/video_tracks_list"
                     android:layout_width="match_parent"
-                    android:layout_height="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
                     android:layout_rowWeight="1"
                     android:background="?attr/primaryBlackBackground"
                     android:nextFocusRight="@id/audio_tracks_holder"
@@ -50,7 +51,7 @@
         <LinearLayout
             android:id="@+id/audio_tracks_holder"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="match_parent"
             android:layout_weight="50"
             android:orientation="vertical">
 
@@ -110,7 +111,8 @@
                 android:requiresFadingEdge="vertical"
                 android:id="@+id/auto_tracks_list"
                 android:layout_width="match_parent"
-                android:layout_height="match_parent"
+                android:layout_height="0dp"
+                    android:layout_weight="1"
                 android:layout_rowWeight="1"
                 android:background="?attr/primaryBlackBackground"
                 android:nextFocusRight="@id/apply_btt"
