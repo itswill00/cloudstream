@@ -8,6 +8,7 @@ import androidx.appcompat.app.AlertDialog
 import androidx.core.content.edit
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.ViewModel
+import androidx.preference.PreferenceManager
 import androidx.lifecycle.viewModelScope
 import com.lagradost.api.Log
 import com.lagradost.cloudstream3.CloudStreamApp
@@ -243,11 +244,11 @@ class DownloadViewModel : ViewModel() {
                 downloadStats.totalBytesUsedByChild,
                 downloadStats.currentBytesUsedByChild,
                 downloadStats.totalDownloads
-            )
+            ) to downloadStats.totalBytesUsedByChild.values.sum()
         }
 
-        updateStorageStats(visual)
-        postHeaders(visual)
+        updateStorageStats(visual.second)
+        postHeaders(visual.first)
     }
 
     fun postHeaders(newValue: List<VisualDownloadCached.Header>? = null) {
@@ -414,12 +415,21 @@ class DownloadViewModel : ViewModel() {
         postChildren(_childCards.success?.filterNot { it.data.id == id })
     }
 
-    private fun updateStorageStats(visual: List<VisualDownloadCached.Header>) {
+    private fun updateStorageStats(actualDownloadedBytes: Long) {
         try {
-            val stat = StatFs(Environment.getExternalStorageDirectory().path)
+            val context = CloudStreamApp.context
+            val configuredPath = context?.let {
+                PreferenceManager.getDefaultSharedPreferences(it)
+                    .getString(it.getString(R.string.download_path_key), null)
+            }
+            // content:// SAF paths cannot be passed to StatFs; fall back to shared storage.
+            val statPath = configuredPath
+                ?.takeIf { !it.startsWith("content://") }
+                ?: Environment.getExternalStorageDirectory().path
+            val stat = StatFs(statPath)
             val localBytesAvailable = stat.availableBytes
             val localTotalBytes = stat.blockSizeLong * stat.blockCountLong
-            val localDownloadedBytes = visual.sumOf { it.totalBytes }
+            val localDownloadedBytes = actualDownloadedBytes
             val localUsedBytes = localTotalBytes - localBytesAvailable
             _usedBytes.postValue(localUsedBytes)
             _availableBytes.postValue(localBytesAvailable)

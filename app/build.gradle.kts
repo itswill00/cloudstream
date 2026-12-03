@@ -359,9 +359,27 @@ dokka {
 
             sourceLink {
                 localDirectory = file("..")
-                remoteUrl("https://github.com/recloudstream/cloudstream/tree/master")
+                remoteUrl("https://github.com/itswill00/cloudstream/tree/master")
                 remoteLineSuffix = "#L"
             }
         }
     }
+}
+
+
+val forkVersionName = libs.versions.versionName.get()
+
+/**
+ * Convenience task for fork releases: build the signed stable APK and expose it as
+ * StreamNest-<version>.apk instead of AGP's default app-stable-release.apk name.
+ */
+tasks.register<Copy>("copyForkReleaseApk") {
+    group = "build"
+    description = "Copy the signed stable release APK to StreamNest-<version>.apk"
+    dependsOn("assembleStableRelease")
+    from(layout.buildDirectory.dir("outputs/apk/stable/release")) {
+        include("*.apk")
+    }
+    into(layout.buildDirectory.dir("outputs/apk/fork"))
+    rename { "StreamNest-$forkVersionName.apk" }
 }

@@ -111,6 +111,19 @@ class PlayerView @JvmOverloads constructor(
     fun requestUpdateBrightnessOverlayOnNextLayout() = gestureHelper.requestUpdateBrightnessOverlayOnNextLayout()
     fun releaseOverlayLayoutListener() = gestureHelper.releaseOverlayLayoutListener()
 
+    private var pausedByAudioFocus = false
+    private val audioFocusListener: (Boolean) -> Unit = { lost ->
+        if (lost) {
+            if (player.getIsPlaying()) {
+                pausedByAudioFocus = true
+                player.handleEvent(CSPlayerEvent.Pause, PlayerEventSource.UI)
+            }
+        } else if (pausedByAudioFocus) {
+            pausedByAudioFocus = false
+            player.handleEvent(CSPlayerEvent.Play, PlayerEventSource.UI)
+        }
+    }
+
     /** Callbacks */
 
     /** Host-fragment-level callbacks invoked by [mainCallback]. */
@@ -268,6 +281,8 @@ class PlayerView @JvmOverloads constructor(
      * player callbacks and basic controls; then delegates gesture/input setup to [gestureHelper].
      */
     fun initialize() {
+        AppContextUtils.onAudioFocusEvent -= audioFocusListener
+        AppContextUtils.onAudioFocusEvent += audioFocusListener
         resizeMode = DataStoreHelper.resizeMode
         resize(resizeMode, false)
 
@@ -466,6 +481,8 @@ class PlayerView @JvmOverloads constructor(
 
     /** Releases all player resources. */
     fun release() {
+        AppContextUtils.onAudioFocusEvent -= audioFocusListener
+        pausedByAudioFocus = false
         player.release()
         player.releaseCallbacks()
         player = CS3IPlayer()

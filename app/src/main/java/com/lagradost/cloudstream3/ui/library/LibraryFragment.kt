@@ -96,6 +96,21 @@ class LibraryFragment : BaseFragment<FragmentLibraryBinding>(
 
     private var toggleRandomButton = false
 
+    private val uiHandler = Handler(Looper.getMainLooper())
+    private var tabLayoutMediator: TabLayoutMediator? = null
+    private var tabSelectedListener: TabLayout.OnTabSelectedListener? = null
+
+    override fun onDestroyView() {
+        uiHandler.removeCallbacksAndMessages(null)
+        tabLayoutMediator?.detach()
+        tabLayoutMediator = null
+        tabSelectedListener?.let { listener ->
+            binding?.libraryTabLayout?.removeOnTabSelectedListener(listener)
+        }
+        tabSelectedListener = null
+        super.onDestroyView()
+    }
+
     override fun pickLayout(): Int? =
         if (isLayout(PHONE)) R.layout.fragment_library else R.layout.fragment_library_tv
 
@@ -344,12 +359,10 @@ class LibraryFragment : BaseFragment<FragmentLibraryBinding>(
             }
         }
 
-        val handler = Handler(Looper.getMainLooper())
-
         observe(libraryViewModel.pages) { resource ->
             when (resource) {
                 is Resource.Success -> {
-                    handler.removeCallbacks(startLoading)
+                    uiHandler.removeCallbacks(startLoading)
                     val pages = resource.value
                     val showNotice = pages.all { it.items.isEmpty() }
 
@@ -402,7 +415,7 @@ class LibraryFragment : BaseFragment<FragmentLibraryBinding>(
                         // Only stop loading after 300ms to hide the fade effect the viewpager produces when updating
                         // Without this there would be a flashing effect:
                         // loading -> show old viewpager -> black screen -> show new viewpager
-                        handler.postDelayed(stopLoading, 300)
+                        uiHandler.postDelayed(stopLoading, 300)
 
                         savedInstanceState?.getInt(VIEWPAGER_ITEM_KEY)?.let { currentPos ->
                             if (currentPos < 0) return@let
@@ -429,7 +442,8 @@ class LibraryFragment : BaseFragment<FragmentLibraryBinding>(
                             viewpager.startAnimation(showAnimation)
                         }
 
-                        TabLayoutMediator(
+                        tabLayoutMediator?.detach()
+                        tabLayoutMediator = TabLayoutMediator(
                             libraryTabLayout,
                             viewpager,
                         ) { tab, position ->
@@ -446,10 +460,12 @@ class LibraryFragment : BaseFragment<FragmentLibraryBinding>(
                             tab.view.setOnFocusChangeListener { _, _ ->
                                 binding.searchBar.setExpanded(true)
                             }
-                        }.attach()
+                        }.also { it.attach() }
 
-                        binding.libraryTabLayout.addOnTabSelectedListener(object :
-                            TabLayout.OnTabSelectedListener {
+                        tabSelectedListener?.let {
+                            binding.libraryTabLayout.removeOnTabSelectedListener(it)
+                        }
+                        val selectedListener = object : TabLayout.OnTabSelectedListener {
                             override fun onTabSelected(tab: TabLayout.Tab?) {
                                 binding.libraryTabLayout.selectedTabPosition.let { page ->
                                     libraryViewModel.switchPage(page)
@@ -458,13 +474,15 @@ class LibraryFragment : BaseFragment<FragmentLibraryBinding>(
 
                             override fun onTabUnselected(tab: TabLayout.Tab?) = Unit
                             override fun onTabReselected(tab: TabLayout.Tab?) = Unit
-                        })
+                        }
+                        tabSelectedListener = selectedListener
+                        binding.libraryTabLayout.addOnTabSelectedListener(selectedListener)
                     }
                 }
 
                 is Resource.Loading -> {
                     // Only start loading after 200ms to prevent loading cached lists
-                    handler.postDelayed(startLoading, 200)
+                    uiHandler.postDelayed(startLoading, 200)
                 }
 
                 is Resource.Failure -> {
