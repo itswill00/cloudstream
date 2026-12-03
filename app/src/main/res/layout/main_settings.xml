@@ -18,6 +18,19 @@
             android:gravity="center_vertical"
             android:orientation="vertical">
 
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="20dp"
+                android:layout_marginTop="16dp"
+                android:layout_marginEnd="20dp"
+                android:fontFamily="@font/streamnest_sans"
+                android:letterSpacing="-0.03"
+                android:text="@string/title_settings"
+                android:textColor="?attr/textColor"
+                android:textSize="28sp"
+                android:textStyle="bold" />
+
             <LinearLayout
                 android:id="@+id/settings_profile"
                 android:layout_width="match_parent"

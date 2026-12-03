@@ -12,9 +12,13 @@
         android:layout_height="wrap_content"
         android:layout_gravity="center_vertical"
         android:layout_margin="20dp"
+        android:fontFamily="@font/streamnest_sans"
         android:gravity="center_horizontal"
+        android:letterSpacing="-0.02"
         android:text="1.00x"
-        android:textSize="20sp"
+        android:textColor="?attr/textColor"
+        android:textSize="26sp"
+        android:textStyle="bold"
         tools:ignore="HardcodedText" />
 
     <LinearLayout
@@ -44,16 +48,16 @@
             android:nextFocusRight="@id/speed_plus"
             android:nextFocusUp="@id/speed_bar"
             android:nextFocusDown="@id/speed_125"
-            android:progressTint="?attr/white"
+            android:progressTint="?attr/colorPrimary"
             android:stepSize="0.05"
             android:thumbTint="?attr/white"
             android:value="1.0"
             android:valueFrom="0.1"
             android:valueTo="2.0"
             app:labelStyle="@style/BlackLabel"
-            app:thumbColor="?attr/white"
+            app:thumbColor="?attr/colorPrimary"
             app:tickVisible="false"
-            app:trackColorActive="?attr/white"
+            app:trackColorActive="?attr/colorPrimary"
             app:trackColorInactive="?attr/primaryGrayBackground">
 
             <requestFocus />
