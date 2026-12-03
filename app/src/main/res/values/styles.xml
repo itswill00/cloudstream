@@ -54,7 +54,7 @@
         <item name="colorPrimaryDark">@color/colorPrimaryDark</item>
         <item name="colorAccent">@color/colorAccent</item>
         <item name="textColor">@color/textColor</item>
-        <item name="colorOnPrimary">@color/whiteText</item>
+        <item name="colorOnPrimary">@color/blackText</item>
         <item name="grayTextColor">@color/grayTextColor</item>
         <item name="primaryGrayBackground">@color/primaryGrayBackground</item>
         <item name="primaryBlackBackground">@color/primaryBlackBackground</item>
@@ -98,9 +98,9 @@
         <item name="textColor">@color/chip_color_text</item>
         <item name="android:textColor">@color/chip_color_text</item>
         <item name="checkedIconTint">@color/chip_color_text</item>
-        <item name="fontFamily">@font/google_sans</item>
+        <item name="fontFamily">@font/streamnest_sans</item>
         <item name="chipIconTint">@color/chip_color_text</item>
-        <item name="android:fontFamily">@font/google_sans</item>
+        <item name="android:fontFamily">@font/streamnest_sans</item>
         <item name="android:tag">@string/tv_no_focus_tag</item>
         <item name="chipMinTouchTargetSize">0dp</item>
         <item name="checkedIconVisible">false</item>
@@ -135,7 +135,7 @@
         <item name="grayTextColor">@color/grayTextColor</item>
         <item name="white">@color/white</item>
         <item name="black">@color/black</item>
-        <item name="colorOnPrimary">@color/whiteText</item>
+        <item name="colorOnPrimary">@color/blackText</item>
     </style>
 
     <style name="DubButton" parent="@style/SearchBox">
@@ -241,7 +241,7 @@
         <item name="android:colorPrimary">@color/colorPrimary</item>
         <item name="colorPrimaryDark">@color/colorPrimaryDark</item>
         <item name="colorAccent">@color/colorAccent</item>
-        <item name="colorOnPrimary">@color/whiteText</item>
+        <item name="colorOnPrimary">@color/blackText</item>
         <!-- Needed for leanback fuckery -->
         <item name="android:colorAccent">@color/colorAccent</item>
     </style>
@@ -271,7 +271,7 @@
         <item name="android:colorPrimary">@color/colorPrimaryBlue</item>
         <item name="colorPrimaryDark">#4855A2</item>
         <item name="colorAccent">#5A6BCB</item>
-        <item name="colorOnPrimary">@color/whiteText</item>
+        <item name="colorOnPrimary">@color/blackText</item>
         <!-- Needed for leanback fuckery -->
         <item name="android:colorAccent">@color/colorPrimaryBlue</item>
     </style>
@@ -281,7 +281,7 @@
         <item name="android:colorPrimary">@color/colorPrimaryPurple</item>
         <item name="colorPrimaryDark">#4704A3</item>
         <item name="colorAccent">#7125DB</item>
-        <item name="colorOnPrimary">@color/whiteText</item>
+        <item name="colorOnPrimary">@color/blackText</item>
         <item name="android:colorAccent">@color/colorPrimaryPurple</item>
     </style>
 
@@ -308,7 +308,7 @@
         <item name="android:colorPrimary">@color/colorPrimaryRed</item>
         <item name="colorPrimaryDark">#B62B2B</item>
         <item name="colorAccent">@color/colorPrimaryRed</item> <!--#F53B3B-->
-        <item name="colorOnPrimary">@color/whiteText</item> <!--#EC3838-->
+        <item name="colorOnPrimary">@color/blackText</item> <!--#EC3838-->
         <!-- Needed for leanback fuckery -->
         <item name="android:colorAccent">@color/colorPrimaryRed</item>
     </style>
@@ -355,7 +355,7 @@
         <item name="android:colorPrimary">@color/colorPrimaryMaroon</item>
         <item name="colorPrimaryDark">#370C0C</item>
         <item name="colorAccent">#451010</item>
-        <item name="colorOnPrimary">@color/whiteText</item>
+        <item name="colorOnPrimary">@color/blackText</item>
         <!--   Needed for leanback fuckery   -->
         <item name="android:colorAccent">@color/colorPrimaryMaroon</item>
     </style>
@@ -365,7 +365,7 @@
         <item name="android:colorPrimary">@color/colorPrimaryDarkGreen</item>
         <item name="colorPrimaryDark">#003d00</item>
         <item name="colorAccent">#004500</item>
-        <item name="colorOnPrimary">@color/whiteText</item>
+        <item name="colorOnPrimary">@color/blackText</item>
         <!--   Needed for leanback fuckery   -->
         <item name="android:colorAccent">@color/colorPrimaryDarkGreen</item>
     </style>
@@ -375,7 +375,7 @@
         <item name="android:colorPrimary">@color/colorPrimaryNavyBlue</item>
         <item name="colorPrimaryDark">#000073</item>
         <item name="colorAccent">#000080</item>
-        <item name="colorOnPrimary">@color/whiteText</item>
+        <item name="colorOnPrimary">@color/blackText</item>
         <!--   Needed for leanback fuckery   -->
         <item name="android:colorAccent">@color/colorPrimaryNavyBlue</item>
     </style>
@@ -385,7 +385,7 @@
         <item name="android:colorPrimary">@color/colorPrimaryGrey</item>
         <item name="colorPrimaryDark">#484848</item>
         <item name="colorAccent">#515151</item>
-        <item name="colorOnPrimary">@color/whiteText</item>
+        <item name="colorOnPrimary">@color/blackText</item>
         <!--   Needed for leanback fuckery   -->
         <item name="android:colorAccent">@color/colorPrimaryGrey</item>
     </style>
@@ -405,7 +405,7 @@
         <item name="android:colorPrimary">@color/colorPrimaryBrown</item>
         <item name="colorPrimaryDark">#582700</item>
         <item name="colorAccent">#622C00</item>
-        <item name="colorOnPrimary">@color/whiteText</item>
+        <item name="colorOnPrimary">@color/blackText</item>
         <!--   Needed for leanback fuckery   -->
         <item name="android:colorAccent">@color/colorPrimaryBrown</item>
     </style>
@@ -415,7 +415,7 @@
         <item name="android:colorPrimary">@color/colorPrimaryOrange</item>
         <item name="colorPrimaryDark">#A66B00</item>
         <item name="colorAccent">#CE8500</item>
-        <item name="colorOnPrimary">@color/whiteText</item>
+        <item name="colorOnPrimary">@color/blackText</item>
         <!--    Needed for leanback fuckery    -->
         <item name="android:colorAccent">@color/colorPrimaryOrange</item>
     </style>
@@ -425,7 +425,7 @@
         <item name="android:colorPrimary">@color/colorPrimaryDandelionYellow</item>
         <item name="colorPrimaryDark">#C49600</item>
         <item name="colorAccent">#F5BB00</item>
-        <item name="colorOnPrimary">@color/whiteText</item>
+        <item name="colorOnPrimary">@color/blackText</item>
         <!--    Needed for leanback fuckery    -->
         <item name="android:colorAccent">@color/colorPrimaryDandelionYellow</item>
     </style>
@@ -435,7 +435,7 @@
         <item name="android:colorPrimary">@color/colorPrimaryCoolBlue</item>
         <item name="colorPrimaryDark">#306981</item>
         <item name="colorAccent">#51b0d7</item>
-        <item name="colorOnPrimary">@color/whiteText</item>
+        <item name="colorOnPrimary">@color/blackText</item>
         <!--    Needed for leanback fuckery    -->
         <item name="android:colorAccent">@color/colorPrimaryCoolBlue</item>
     </style>
@@ -445,7 +445,7 @@
         <item name="android:colorPrimary">@color/colorPrimaryLavender</item>
         <item name="colorPrimaryDark">#6B51AB</item>
         <item name="colorAccent">#7961B4</item>
-        <item name="colorOnPrimary">@color/whiteText</item>
+        <item name="colorOnPrimary">@color/blackText</item>
         <!--    Needed for leanback fuckery    -->
         <item name="android:colorAccent">@color/colorPrimaryLavender</item>
     </style>
@@ -469,7 +469,7 @@
         <item name="android:searchIcon">@drawable/search_icon</item>
         <item name="android:queryHint">@string/search_hint</item>
         <item name="android:background">@color/transparent</item>
-        <item name="android:fontFamily">@font/google_sans</item>
+        <item name="android:fontFamily">@font/streamnest_sans</item>
         <item name="closeIcon">@drawable/ic_baseline_close_24</item>
     </style>
 
@@ -511,19 +511,19 @@
 
     <style name="TabNoCaps" parent="TextAppearance.Design.Tab">
         <item name="textAllCaps">false</item>
-        <item name="fontFamily">@font/google_sans</item>
+        <item name="fontFamily">@font/streamnest_sans</item>
     </style>
 
     <style name="AppTextViewStyle" parent="android:Widget.TextView">
-        <item name="android:fontFamily">@font/google_sans</item>
+        <item name="android:fontFamily">@font/streamnest_sans</item>
     </style>
 
     <style name="AppButtonStyle" parent="android:Widget.Holo.Button">
-        <item name="android:fontFamily">@font/google_sans</item>
+        <item name="android:fontFamily">@font/streamnest_sans</item>
     </style>
 
     <style name="AppEditStyle" parent="android:Widget.EditText">
-        <item name="android:fontFamily">@font/google_sans</item>
+        <item name="android:fontFamily">@font/streamnest_sans</item>
     </style>
 
     <style name="ResultInfoText">
@@ -540,7 +540,7 @@
     </style>
 
     <style name="AppMaterialButtonStyle" parent="Widget.MaterialComponents.Button">
-        <item name="android:fontFamily">@font/google_sans</item>
+        <item name="android:fontFamily">@font/streamnest_sans</item>
     </style>
 
     <style name="Theme.Widget.Tabs" parent="Widget.MaterialComponents.TabLayout.Colored">
