@@ -51,7 +51,8 @@
                     android:textColor="?attr/textColor"
                     android:id="@+id/imageText"
                     android:textStyle="normal"
-                    android:maxLines="3" />
+                    android:maxLines="1"
+                    android:ellipsize="end" />
 
             <TextView
                     tools:text="@string/no_data"

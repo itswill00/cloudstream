@@ -53,7 +53,8 @@
                     android:textColor="?attr/textColor"
                     android:id="@+id/imageText"
                     android:textStyle="bold"
-                    android:maxLines="3" />
+                    android:maxLines="2"
+                    android:ellipsize="end" />
 
             <TextView
                     tools:text="@string/no_data"
@@ -63,7 +64,8 @@
                     android:id="@+id/imageTextExtra"
                     android:textSize="13sp"
                     android:textStyle="bold"
-                    android:maxLines="3" />
+                    android:maxLines="1"
+                    android:ellipsize="end" />
 
             <TextView
                     tools:text="Rated 4.13"
