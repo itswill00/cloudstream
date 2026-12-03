@@ -65,6 +65,7 @@ object BackupUtils {
         PLUGINS_KEY_LOCAL,
 
         AccountManager.ACCOUNT_TOKEN,
+        AccountManager.ACCOUNT_TOKEN_SECURE,
         AccountManager.ACCOUNT_IDS,
 
         // TODO proper getter for string res keys to ensure that they are updated

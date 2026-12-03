@@ -13,6 +13,8 @@ import com.lagradost.cloudstream3.syncproviders.providers.OpenSubtitlesApi
 import com.lagradost.cloudstream3.syncproviders.providers.SimklApi
 import com.lagradost.cloudstream3.syncproviders.providers.SubDlApi
 import com.lagradost.cloudstream3.syncproviders.providers.SubSourceApi
+import com.lagradost.cloudstream3.utils.AppUtils.parseJson
+import com.lagradost.cloudstream3.utils.AppUtils.toJson
 import com.lagradost.cloudstream3.utils.DataStoreHelper
 import com.lagradost.cloudstream3.utils.videoskip.AnimeSkipAuth
 import java.util.concurrent.TimeUnit
@@ -40,18 +42,42 @@ abstract class AccountManager {
 
         const val ACCOUNT_TOKEN = "auth_tokens"
         const val ACCOUNT_IDS = "auth_ids"
+        // Encrypted replacement for ACCOUNT_TOKEN. The old key is only read for migration.
+        const val ACCOUNT_TOKEN_SECURE = "auth_tokens_secure"
 
         fun accounts(prefix: String): Array<AuthData> {
             require(prefix != "NONE")
-            return getKey<Array<AuthData>>(
-                ACCOUNT_TOKEN,
-                "${prefix}/${DataStoreHelper.currentAccount}"
-            ) ?: arrayOf()
+            val account = DataStoreHelper.currentAccount
+            val cacheKey = "$prefix/$account"
+
+            val encrypted = getKey<String>(ACCOUNT_TOKEN_SECURE, cacheKey)
+            if (encrypted != null) {
+                val decrypted = SecureAccountStore.decrypt(encrypted)
+                if (decrypted != null) {
+                    return runCatching { parseJson<Array<AuthData>>(decrypted) }.getOrNull()
+                        ?: arrayOf()
+                }
+            }
+
+            // Migrate plaintext tokens written by older versions.
+            val legacy = getKey<Array<AuthData>>(ACCOUNT_TOKEN, cacheKey) ?: return arrayOf()
+            updateAccounts(prefix, legacy)
+            removeKey(ACCOUNT_TOKEN, cacheKey)
+            return legacy
         }
 
         fun updateAccounts(prefix: String, array: Array<AuthData>) {
             require(prefix != "NONE")
-            setKey(ACCOUNT_TOKEN, "${prefix}/${DataStoreHelper.currentAccount}", array)
+            val cacheKey = "$prefix/${DataStoreHelper.currentAccount}"
+            val encrypted = SecureAccountStore.encrypt(array.toJson())
+            if (encrypted != null) {
+                setKey(ACCOUNT_TOKEN_SECURE, cacheKey, encrypted)
+                // Do not leave a plaintext copy behind after migration.
+                removeKey(ACCOUNT_TOKEN, cacheKey)
+            } else {
+                // Encryption unavailable: keep the legacy behaviour rather than lose the login.
+                setKey(ACCOUNT_TOKEN, cacheKey, array)
+            }
             synchronized(cachedAccounts) {
                 cachedAccounts[prefix] = array
             }
@@ -124,8 +150,10 @@ abstract class AccountManager {
         /** Removes every persisted token/id belonging to a deleted local profile. */
         fun removeAccountData(keyIndex: Int) {
             for (api in allApis) {
-                removeKey(ACCOUNT_TOKEN, "${api.idPrefix}/$keyIndex")
-                removeKey(ACCOUNT_IDS, "${api.idPrefix}/$keyIndex")
+                val cacheKey = "${api.idPrefix}/$keyIndex"
+                removeKey(ACCOUNT_TOKEN, cacheKey)
+                removeKey(ACCOUNT_TOKEN_SECURE, cacheKey)
+                removeKey(ACCOUNT_IDS, cacheKey)
             }
         }
 
