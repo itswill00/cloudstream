@@ -1,1 +1,5 @@
-- Changelog added!
+- New StreamNest UI: Sora typography, navy/teal palette and rounded controls
+- Brand header on the account picker
+- Encrypted OAuth token storage (Android Keystore)
+- Repository links now require confirmation
+- Fork CI for unit tests and compilation
