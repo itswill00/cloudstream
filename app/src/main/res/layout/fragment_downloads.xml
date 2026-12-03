@@ -84,7 +84,25 @@
             android:nextFocusLeft="@id/navigation_downloads"
             android:nextFocusRight="@id/download_stream_button_tv"
             android:nextFocusDown="@id/download_list"
-            android:orientation="horizontal">
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:layout_marginTop="12dp"
+                android:fontFamily="@font/streamnest_sans"
+                android:letterSpacing="-0.03"
+                android:text="@string/title_downloads"
+                android:textColor="?attr/textColor"
+                android:textSize="28sp"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:baselineAligned="false"
+                android:orientation="horizontal">
 
             <LinearLayout
                 android:id="@+id/download_storage_appbar"
@@ -262,6 +280,7 @@
 
                     android:src="@drawable/ic_network_stream"
                     app:tint="?attr/textColor" />
+            </LinearLayout>
             </LinearLayout>
         </LinearLayout>
     </com.google.android.material.appbar.AppBarLayout>
