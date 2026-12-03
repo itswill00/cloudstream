@@ -22,7 +22,9 @@ Upstream CloudStream remains the source of the extension ecosystem and documenta
 2. Allow installation from your browser/file manager when prompted.
 3. Open StreamNest → **Extensions** → add a repository → install the providers you use.
 
-**Signing:** this fork uses its own release key (SHA-256 `2A:31:7B:F5:4C:59:3A:CE:08:F9:40:E7:E8:42:1F:3D:F5:79:2C:37:54:81:E0:E4:6A:F0:93:FE:F9:1B:72:10`). It cannot update an APK signed by upstream CloudStream; uninstall the upstream app first if Android reports a signature conflict. Back up your data first (Settings → Backup).
+StreamNest uses the application id `com.itswill00.streamnest`. Versioning restarted at `1.0.0`, so this is a fresh install: back up your old app, uninstall CloudStream or any pre-reset StreamNest build, then install StreamNest.
+
+**Signing:** StreamNest uses its own release key (SHA-256 `2A:31:7B:F5:4C:59:3A:CE:08:F9:40:E7:E8:42:1F:3D:F5:79:2C:37:54:81:E0:E4:6A:F0:93:FE:F9:1B:72:10`). Back up your data before switching (Settings → Backup); the new package id means Android treats StreamNest 1.x as a separate app.
 
 ## Build from source
 

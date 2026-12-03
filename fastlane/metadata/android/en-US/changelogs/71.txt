@@ -1,4 +1,0 @@
-- Rebranded as StreamNest with a new icon, banner and accent colour
-- In-app updates now use the fork release channel
-- APK release artefact renamed to StreamNest-<version>.apk
-- UI/UX and reliability improvements

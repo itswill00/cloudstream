@@ -1,3 +1,0 @@
-- Fixed player, download and account isolation bugs
-- Hardened backup/restore and extension installation
-- Reduced memory usage and main-thread work

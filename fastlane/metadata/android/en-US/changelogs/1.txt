@@ -1,0 +1,4 @@
+- First StreamNest release: new package id, icon, name and accent
+- Fork-owned update channel and signed release workflow
+- Security, playback, library and download fixes from the audit
+- Local plugins now load only from app-specific storage
