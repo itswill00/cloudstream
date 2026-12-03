@@ -1,0 +1,3 @@
+- Detail screen: bigger backdrop, poster, title and poster scrim
+- Episodes and downloads now use StreamNest surface cards
+- Downloads gets a branded header and rounded thumbnails
