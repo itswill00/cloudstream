@@ -68,7 +68,7 @@
                         android:nextFocusRight="@id/search_filter"
                         android:nextFocusUp="@id/navigation_search"
                         android:nextFocusDown="@id/search_autofit_results"
-                        android:paddingStart="-10dp"
+                        android:paddingStart="0dp"
                         app:iconifiedByDefault="false"
                         app:queryBackground="@color/transparent"
                         app:queryHint="@string/search_hint"
@@ -83,8 +83,8 @@
                             style="@style/Widget.AppCompat.ProgressBar"
                             android:layout_width="20dp"
                             android:layout_height="20dp"
-                            android:layout_gravity="center"
-                            android:layout_marginStart="-35dp"
+                            android:layout_gravity="center|end"
+                            android:layout_marginEnd="8dp"
                             android:foregroundTint="@color/white"
                             android:progressTint="@color/white">
 
@@ -124,7 +124,8 @@
     <com.lagradost.cloudstream3.ui.AutofitRecyclerView
         android:id="@+id/search_autofit_results"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
         android:layout_marginStart="@dimen/navbar_width"
         android:background="?attr/primaryBlackBackground"
         android:clipToPadding="false"
@@ -141,7 +142,8 @@
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/search_master_recycler"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
 
         android:background="?attr/primaryBlackBackground"
         android:descendantFocusability="afterDescendants"
@@ -153,7 +155,8 @@
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/search_history_recycler"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
         android:layout_marginStart="@dimen/navbar_width"
         android:background="?attr/primaryBlackBackground"
         android:descendantFocusability="afterDescendants"

@@ -10,7 +10,7 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:layout_marginBottom="60dp"
+        
         tools:listitem="@layout/item_logcat" />
 
     <HorizontalScrollView
@@ -18,7 +18,7 @@
         android:scrollbars="none"
         android:gravity="bottom|end"
         android:layout_gravity="bottom"
-        android:layout_marginTop="-60dp"
+        
         android:layout_width="match_parent"
         android:layout_height="60dp">
 
