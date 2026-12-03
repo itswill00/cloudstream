@@ -197,6 +197,11 @@ object DataStoreHelper {
     /** What account instance we are on, this number changes whenever anything about local accounts changes */
     val selectedAccountNumberFlow : StateFlow<Int> = _selectedAccountNumberFlow
 
+    /** Notifies observers that the current profile (name/avatar etc.) changed. */
+    fun notifyAccountChanged() {
+        _selectedAccountNumberFlow.value += 1
+    }
+
     /**
      * Get or set the current account homepage.
      * Setting this does not automatically reload the homepage.

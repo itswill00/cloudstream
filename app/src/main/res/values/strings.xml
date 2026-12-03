@@ -188,6 +188,12 @@
     <string name="backup_failed">Storage permissions missing. Please try again.</string>
     <string name="backup_failed_error_format">Error backing up %s</string>
     <string name="search">Search</string>
+    <string name="more_options">More options</string>
+    <string name="plugin_settings">Plugin settings</string>
+    <string name="clear_search">Clear search</string>
+    <string name="back">Back</string>
+    <string name="run_test">Run test</string>
+    <string name="stop_test">Stop test</string>
     <string name="library">Library</string>
     <string name="category_account">Accounts and Security</string>
     <string name="category_updates">Updates and Backup</string>

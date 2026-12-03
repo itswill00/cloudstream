@@ -356,7 +356,7 @@ object ExtensionsScreen : Screen {
                 Icon(
                     tint = MaterialTheme.colorScheme.onBackground,
                     painter = painterResource(R.drawable.ic_baseline_more_vert_24),
-                    contentDescription = stringResource(R.string.extensions)
+                    contentDescription = stringResource(R.string.more_options)
                 )
             }
         }
@@ -687,26 +687,33 @@ object ExtensionsScreen : Screen {
                                 repository?.let(state.plugins.state.repositories::get)
 
                             item {
-                                Text(
-                                    text =
-                                        if (repository != null && (derivedState == null || derivedState.total == 0)) {
-                                            /**
-                                             * If we have a repository filter on,
-                                             * but it does not contain anything then show this
-                                             * instead as we do not really filter it but
-                                             * the repo is simply empty. This should mostly be used
-                                             * for plugin authors
-                                             * */
-                                            stringResource(R.string.no_plugins_found_error)
-                                        } else {
-                                            org.jetbrains.compose.resources.stringResource(Res.string.no_results_found)
-                                        },
-                                    modifier = Modifier
-                                        .secondaryItemAlpha()
-                                        .fillMaxWidth()
-                                        .padding(20.dp),
-                                    textAlign = TextAlign.Center
-                                )
+                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                    Text(
+                                        text =
+                                            if (repository != null && (derivedState == null || derivedState.total == 0)) {
+                                                /**
+                                                 * If we have a repository filter on,
+                                                 * but it does not contain anything then show this
+                                                 * instead as we do not really filter it but
+                                                 * the repo is simply empty. This should mostly be used
+                                                 * for plugin authors
+                                                 * */
+                                                stringResource(R.string.no_plugins_found_error)
+                                            } else {
+                                                org.jetbrains.compose.resources.stringResource(Res.string.no_results_found)
+                                            },
+                                        modifier = Modifier
+                                            .secondaryItemAlpha()
+                                            .fillMaxWidth()
+                                            .padding(20.dp),
+                                        textAlign = TextAlign.Center
+                                    )
+                                    if (state.searchPlugins) {
+                                        WhiteButton(text = stringResource(R.string.clear_search)) {
+                                            onAction(ClearPluginSearch)
+                                        }
+                                    }
+                                }
                             }
                         }
                     }
@@ -1245,7 +1252,7 @@ object ExtensionsScreen : Screen {
                     }) {
                     Icon(
                         painter = painterResource(R.drawable.ic_baseline_tune_24),
-                        contentDescription = null
+                        contentDescription = stringResource(R.string.plugin_settings)
                     )
                 }
             }

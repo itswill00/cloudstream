@@ -267,6 +267,13 @@ object SettingsFragmentScreen : Screen {
                             style = MaterialTheme.typography.bodyMedium,
                         )
                     }
+                    Spacer(modifier = Modifier.weight(1f))
+                    // Affordance: the whole row opens the account switcher.
+                    Icon(
+                        painter = painterResource(R.drawable.ic_baseline_keyboard_arrow_right_24),
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
 
                 Spacer(modifier = Modifier.height(MaterialTheme.padding.small))
@@ -387,7 +394,7 @@ object SettingsFragmentScreen : Screen {
                         }) {
                             Icon(
                                 painter = painterResource(R.drawable.keyboard_arrow_left_24px),
-                                contentDescription = null
+                                contentDescription = stringResource(R.string.back)
                             )
                         }
                     } else {
@@ -396,7 +403,7 @@ object SettingsFragmentScreen : Screen {
                         }) {
                             Icon(
                                 painter = painterResource(R.drawable.search_icon),
-                                contentDescription = null
+                                contentDescription = stringResource(R.string.search)
                             )
                         }
                     }
@@ -413,7 +420,7 @@ object SettingsFragmentScreen : Screen {
                         }) {
                             Icon(
                                 painter = painterResource(R.drawable.close_24px),
-                                contentDescription = null
+                                contentDescription = stringResource(R.string.clear_search)
                             )
                         }
                     }

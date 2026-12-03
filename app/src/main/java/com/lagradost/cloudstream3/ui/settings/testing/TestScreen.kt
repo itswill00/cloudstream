@@ -36,6 +36,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.FocusRequester.Companion.FocusRequesterFactory.component1
 import androidx.compose.ui.focus.FocusRequester.Companion.FocusRequesterFactory.component2
@@ -428,6 +430,9 @@ object TestScreen : Screen {
 
             Spacer(modifier = Modifier.width(MaterialTheme.padding.small))
 
+            val testActionLabel = stringResource(
+                if (result.isLoading) R.string.stop_test else R.string.run_test
+            )
             IconButton(
                 onClick = {
                     if (result.isLoading) {
@@ -436,6 +441,7 @@ object TestScreen : Screen {
                         onAction(TestAction.StartSingle(result.uuid))
                     }
                 },
+                modifier = Modifier.semantics { contentDescription = testActionLabel },
                 colors = IconButtonDefaults.iconButtonColors(contentColor = MaterialTheme.colorScheme.onBackground)
             ) {
                 if (result.isLoading) {
