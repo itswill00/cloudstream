@@ -17,8 +17,7 @@
         android:id="@+id/home_preview_viewpager_text"
         android:layout_width="match_parent"
         android:layout_height="500dp"
-        android:background="@drawable/bg_hero_rounded"
-        android:clipToOutline="true">
+        android:background="@drawable/bg_hero_rounded">
 
         <androidx.viewpager2.widget.ViewPager2
             android:id="@+id/home_preview_viewpager"
@@ -77,11 +76,11 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/streamnest_sans"
-                        android:letterSpacing="0.12"
+                        android:letterSpacing="0.08"
                         android:text="@string/app_tagline"
                         android:textAllCaps="true"
                         android:textColor="?attr/grayTextColor"
-                        android:textSize="9sp" />
+                        android:textSize="11sp" />
                 </LinearLayout>
 
                 <Space
@@ -246,11 +245,11 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:fontFamily="@font/streamnest_sans"
-                android:letterSpacing="0.12"
+                android:letterSpacing="0.08"
                 android:text="@string/app_tagline"
                 android:textAllCaps="true"
                 android:textColor="?attr/grayTextColor"
-                android:textSize="9sp" />
+                android:textSize="11sp" />
         </LinearLayout>
 
         <Space

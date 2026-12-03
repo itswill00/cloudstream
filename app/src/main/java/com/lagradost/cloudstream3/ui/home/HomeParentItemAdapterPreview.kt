@@ -510,6 +510,7 @@ class HomeParentItemAdapterPreview(
         fun bind() = Unit
 
         init {
+            previewViewpagerText.clipToOutline = true
             previewViewpager.setPageTransformer(HomeScrollTransformer())
 
             previewViewpager.adapter = previewAdapter
