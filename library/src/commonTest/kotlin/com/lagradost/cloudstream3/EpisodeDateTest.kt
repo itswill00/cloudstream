@@ -213,4 +213,16 @@ class IsUpcomingTest {
     fun isUpcomingInvalidStringReturnsFalse() {
         assertFalse(isUpcoming("not-a-date"))
     }
+
+    @Test
+    fun isUpcomingIsoTimestampWithOffset() {
+        assertTrue(isUpcoming("2099-05-17T14:35+02:00"))
+        assertFalse(isUpcoming("2000-05-17T14:35+02:00"))
+    }
+
+    @Test
+    fun isUpcomingIsoTimestampWithoutOffset() {
+        assertTrue(isUpcoming("2099-05-17T14:35:00"))
+        assertFalse(isUpcoming("2000-05-17T14:35:00"))
+    }
 }
