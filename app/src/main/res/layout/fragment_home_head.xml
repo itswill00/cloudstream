@@ -57,16 +57,32 @@
                     android:contentDescription="@null"
                     android:src="@drawable/ic_launcher_foreground" />
 
-                <TextView
+                <LinearLayout
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="8dp"
-                    android:fontFamily="@font/streamnest_sans"
-                    android:letterSpacing="-0.03"
-                    android:text="@string/app_name"
-                    android:textColor="?attr/textColor"
-                    android:textSize="20sp"
-                    android:textStyle="bold" />
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/streamnest_sans"
+                        android:letterSpacing="-0.03"
+                        android:text="@string/app_name"
+                        android:textColor="?attr/textColor"
+                        android:textSize="18sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/streamnest_sans"
+                        android:letterSpacing="0.12"
+                        android:text="@string/app_tagline"
+                        android:textAllCaps="true"
+                        android:textColor="?attr/grayTextColor"
+                        android:textSize="9sp" />
+                </LinearLayout>
 
                 <Space
                     android:layout_width="0dp"
@@ -210,16 +226,32 @@
             android:contentDescription="@null"
             android:src="@drawable/ic_launcher_foreground" />
 
-        <TextView
+        <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
-            android:fontFamily="@font/streamnest_sans"
-            android:letterSpacing="-0.03"
-            android:text="@string/app_name"
-            android:textColor="?attr/textColor"
-            android:textSize="19sp"
-            android:textStyle="bold" />
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/streamnest_sans"
+                android:letterSpacing="-0.03"
+                android:text="@string/app_name"
+                android:textColor="?attr/textColor"
+                android:textSize="18sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/streamnest_sans"
+                android:letterSpacing="0.12"
+                android:text="@string/app_tagline"
+                android:textAllCaps="true"
+                android:textColor="?attr/grayTextColor"
+                android:textSize="9sp" />
+        </LinearLayout>
 
         <Space
             android:layout_width="0dp"
