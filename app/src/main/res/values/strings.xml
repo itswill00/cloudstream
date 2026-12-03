@@ -29,6 +29,7 @@
     <string name="duration_format" formatted="true">%d min</string>
     <string name="app_name">StreamNest</string>
     <string name="app_tagline">media, organized.</string>
+    <string name="home_bookmarks_title">Your list</string>
     <string name="play_with_app_name">Play with StreamNest</string>
     <string name="title_home">Home</string>
     <string name="title_search">Search</string>

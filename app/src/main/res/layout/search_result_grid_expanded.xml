@@ -17,12 +17,11 @@
         <androidx.cardview.widget.CardView
             android:id="@+id/background_card"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_margin="2dp"
-            android:layout_marginBottom="2dp"
-            android:elevation="10dp"
-            app:cardBackgroundColor="?attr/primaryGrayBackground"
+            android:layout_height="0dp"
+            android:layout_margin="4dp"
+            app:cardBackgroundColor="@color/surfaceElevated"
             app:cardCornerRadius="@dimen/rounded_image_radius"
+            app:cardElevation="0dp"
             app:layout_constraintDimensionRatio="1:1.5"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
@@ -38,14 +37,31 @@
                 android:scaleType="centerCrop"
                 tools:src="@drawable/example_poster" />
 
+            <ImageView
+                android:id="@+id/title_shadow"
+                android:layout_width="match_parent"
+                android:layout_height="110dp"
+                android:layout_gravity="bottom"
+                android:clickable="false"
+                android:focusable="false"
+                android:scaleType="fitXY"
+                android:src="@drawable/bg_poster_scrim"
+                tools:ignore="ContentDescription" />
+
             <TextView
                 android:id="@+id/text_quality"
-                style="@style/TypeButton" />
+                style="@style/TypeButton"
+                android:layout_gravity="top|start"
+                android:layout_marginStart="8dp"
+                android:layout_marginTop="8dp" />
 
             <LinearLayout
                 android:layout_width="wrap_content"
-                android:layout_height="match_parent"
-                android:layout_gravity="end"
+                android:layout_height="wrap_content"
+                android:layout_gravity="top|end"
+                android:layout_marginTop="8dp"
+                android:layout_marginEnd="8dp"
+                android:gravity="end"
                 android:orientation="vertical">
 
                 <TextView
@@ -56,13 +72,14 @@
                 <TextView
                     android:id="@+id/text_is_sub"
                     style="@style/SubButton"
-                    android:layout_gravity="end" />
-
+                    android:layout_gravity="end"
+                    android:layout_marginTop="4dp" />
 
                 <TextView
                     android:id="@+id/text_rating"
                     style="@style/RatingButton"
                     android:layout_gravity="end"
+                    android:layout_marginTop="4dp"
                     tools:text="7.7" />
 
                 <TextView
@@ -76,39 +93,34 @@
                     tools:visibility="visible" />
             </LinearLayout>
 
-            <ImageView
-                android:focusable="false"
-                android:visibility="gone"
-                android:clickable="false"
-                android:focusableInTouchMode="false"
-                android:id="@+id/title_shadow"
-                android:layout_width="0dp"
-                android:layout_height="0dp"
-                tools:ignore="ContentDescription" />
-
             <androidx.core.widget.ContentLoadingProgressBar
                 android:id="@+id/watchProgress"
                 style="@android:style/Widget.Material.ProgressBar.Horizontal"
                 android:layout_width="match_parent"
-                android:layout_height="5dp"
+                android:layout_height="4dp"
                 android:layout_gravity="bottom"
-                android:layout_marginBottom="-1.5dp"
-                android:progressBackgroundTint="?attr/white"
-                android:progressTint="?attr/white"
+                android:progressBackgroundTint="@color/transparent"
+                android:progressTint="?attr/colorPrimary"
                 android:visibility="gone"
                 tools:progress="50"
                 tools:visibility="visible" />
+
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_gravity="bottom"
                 android:orientation="vertical"
-                android:paddingBottom="7dp">
+                android:paddingStart="10dp"
+                android:paddingEnd="10dp"
+                android:paddingBottom="8dp">
+
                 <TextView
                     android:id="@+id/episode_text"
-                    android:layout_width="wrap_content"
                     style="@style/EpisodeTextButton"
-                    android:layout_gravity="center"/>
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="start"
+                    android:textColor="?attr/colorPrimary" />
             </LinearLayout>
         </androidx.cardview.widget.CardView>
     </androidx.constraintlayout.widget.ConstraintLayout>
@@ -119,15 +131,15 @@
         android:layout_height="wrap_content"
         android:layout_gravity="bottom"
         android:ellipsize="end"
-        android:gravity="center"
+        android:gravity="start"
         android:maxLines="2"
         android:minLines="2"
-        android:paddingStart="5dp"
-        android:paddingTop="5dp"
-        android:paddingEnd="5dp"
-        android:paddingBottom="5dp"
+        android:paddingStart="6dp"
+        android:paddingTop="8dp"
+        android:paddingEnd="6dp"
+        android:paddingBottom="4dp"
         android:textColor="?attr/textColor"
         android:textSize="13sp"
-        tools:text="The Perfect Run\nThe Perfect Run" />
+        tools:text="The Perfect Run" />
 
 </LinearLayout>

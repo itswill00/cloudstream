@@ -436,11 +436,11 @@ class HomeParentItemAdapterPreview(
                     DataStoreHelper.getResultWatchState(id)
                 homePreviewBookmark.setText(watchType.stringRes)
                 homePreviewBookmark.setCompoundDrawablesWithIntrinsicBounds(
-                    null,
                     ContextCompat.getDrawable(
                         homePreviewBookmark.context,
                         watchType.iconRes
                     ),
+                    null,
                     null,
                     null
                 )
@@ -464,11 +464,11 @@ class HomeParentItemAdapterPreview(
                             if (!statusChanged) return@updateWatchStatus
 
                             homePreviewBookmark.setCompoundDrawablesWithIntrinsicBounds(
-                                null,
                                 ContextCompat.getDrawable(
                                     homePreviewBookmark.context,
                                     newValue.iconRes
                                 ),
+                                null,
                                 null,
                                 null
                             )
