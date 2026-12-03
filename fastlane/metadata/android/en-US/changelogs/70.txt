@@ -1,0 +1,4 @@
+- Improved accessibility labels for icon buttons
+- Account header now refreshes after edits and shows an affordance
+- Clear-search action in the extensions empty state
+- UI/UX polish on top of 4.9.2
