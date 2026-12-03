@@ -1,112 +1,78 @@
-# CloudStream
+# StreamNest
 
-**⚠️ Warning: By default, this app doesn't provide any video sources; you have to install extensions to add functionality to the app.**
-<p align="left"><a href="https://github.com/recloudstream/cloudstream/releases/download/pre-release/app-prerelease-release.apk"><img src=".github/images/download-cloudstream-pre.png" alt="Download Cloudstream Pre-Release" width=430/></a></p>
+**StreamNest is an independent, privacy-first fork of CloudStream 3 — a media center with no ads, no tracking, and an extension system you control.**
 
-[![Discord](https://invidget.switchblade.xyz/5Hus6fM)](https://discord.gg/5Hus6fM)
+> By default StreamNest ships without any video sources. Install extensions/repositories to add providers. Do not use extensions that host copyrighted media without permission.
 
+[![Latest release](https://img.shields.io/github/v/release/itswill00/cloudstream?label=download&style=for-the-badge)](https://github.com/itswill00/cloudstream/releases/latest)
 
-## Table of Contents: 
-+ [About Us:](#about_us)
-+ [Installation Steps:](#install_rules)
-+ [Contributing:](#contributing)
-+ [Issues:](#issues)
-  + [Bugs Reports:](#bug_report)
-  + [Enhancement:](#enhancment)
-+ [Extension Development:](#extensions)
-+ [Language Support:](#languages)
-+ [Further Sources](#contact_and_sources)
+## Why this fork?
 
+- **Hardened:** no global TLS bypass, no Android auto-backup of OAuth tokens, PIN-protected profile deletion, bounded WebViews/players, scoped plugin installs.
+- **Faster and lighter:** player/WebView/preview leaks fixed, bounded caches, off-main-thread work.
+- **Polished:** StreamNest icon and accent, TalkBack labels, account header feedback, clearer empty states.
+- **Fork-aware updates:** the in-app updater reads releases from this repository, not upstream.
+- **Audited:** every release is built from a clean tree with unit and library tests.
 
-<a id="about_us"></a>
+Upstream CloudStream remains the source of the extension ecosystem and documentation. All credit for the original app goes to the [CloudStream team](https://github.com/recloudstream/cloudstream).
 
-## About us: 
+## Install
 
-**CloudStream is a media center that prioritizes and emphasizes complete freedom and flexibility for users and developers.** 
+1. Download `StreamNest-<version>.apk` from [Releases](https://github.com/itswill00/cloudstream/releases/latest).
+2. Allow installation from your browser/file manager when prompted.
+3. Open StreamNest → **Extensions** → add a repository → install the providers you use.
 
-CloudStream is an extension-based multimedia player with tracking support. There are extensions to view videos from: 
+**Signing:** this fork uses its own release key (SHA-256 `2A:31:7B:F5:4C:59:3A:CE:08:F9:40:E7:E8:42:1F:3D:F5:79:2C:37:54:81:E0:E4:6A:F0:93:FE:F9:1B:72:10`). It cannot update an APK signed by upstream CloudStream; uninstall the upstream app first if Android reports a signature conflict. Back up your data first (Settings → Backup).
 
-+ [Librevox (audio-books)](https://librivox.org/) 
-+ [Youtube](https://www.youtube.com/)
-+ [Twitch](https://www.twitch.tv/)
-+ [iptv-org (A collection of publicly available IPTV (Internet Protocol television) channels from all over the world.)](https://github.com/iptv-org/iptv) 
-+ [nginx](https://nginx.org/)
-+ And more... 
+## Build from source
 
+Requirements: JDK 17, Android SDK platform 37 + build-tools 37.0.0.
 
-**Please don't create illegal extensions or use any that host any copyrighted media.** For more details about our stance on the DMCA and EUCD, you can read about it on our organization: [reCloudStream](https://github.com/recloudstream)
+```bash
+export JAVA_HOME=/path/to/jdk-17
+export ANDROID_HOME=/path/to/android-sdk
 
-#### Important Copyright Note: 
+# Debug
+./gradlew :app:assembleStableDebug
 
-Our documentation is unmaintained and open to contributions; therefore, apps and sources, extensions in recommended sources, and recommended apps are not officially moderated or endorsed by CloudStream; if you or another copyright owner identify an extension that breaches your copyright, please let us know. 
+# Signed release (keystore stays outside the repo)
+export SIGNING_STORE_FILE=/secure/streamnest-release.jks
+export SIGNING_KEY_ALIAS=streamnest
+export SIGNING_STORE_PASSWORD='...'
+export SIGNING_KEY_PASSWORD='...'
+./gradlew :app:copyForkReleaseApk
 
+# Output: app/build/outputs/apk/fork/StreamNest-<version>.apk
+```
 
-#### Features:
-+ **AdFree**, No ads whatsoever
-+ No tracking/analytics
-+ Bookmarks
-+ Phone and TV support
-+ Chromecast
-+ Extension system for personal customization
+Run the checks before shipping:
 
+```bash
+./gradlew :app:testStableDebugUnitTest :library:allTests :desktopApp:compileKotlinJvm
+```
 
-<a id="install_rules"></a>
+## Project layout
 
-## Installation: 
+| Module | Purpose |
+|---|---|
+| `app` | Android UI, player, downloads, settings |
+| `shared` | Compose design system, shared view models |
+| `library` | Extractors, networking, plugin API |
+| `desktopApp` | Compose Desktop target |
+| `docs` | Dokka documentation |
 
-Our documentation provides the steps to install and configure CloudStream for your streaming needs.
+## Extension development
 
-[Getting Started With CloudStream:](https://recloudstream.github.io/csdocs/)
+The plugin API and extractor API are inherited from CloudStream. Use the upstream developer guide: <https://recloudstream.github.io/csdocs/devs/gettingstarted/>. StreamNest keeps the upstream class/package names so existing `.cs3` extensions keep working.
 
-<a id="contributing"></a>
+## Contributing
 
-## Contributing:
-We **happily** accept any contributions to our project. To find out where you can start contributing towards the project, please look [at our issues tab](/recloudstream/cloudstream/issues)
+Issues and pull requests for the fork belong here: <https://github.com/itswill00/cloudstream/issues>.
 
+- One logical change per commit, Conventional Commits.
+- Run the checks above; do not commit keystores, `local.properties`, or API keys.
+- If you add UI, include a TalkBack label and test at 200% font size.
 
+## License
 
-<a id="issues"></a> 
- 
-### Issues: 
-While we **actively** accept issues and pull requests, we do require you fill out an [template](https://github.com/recloudstream/cloudstream/issues/new/choose) for issues. These include the following:
-
-<a id="bug_report"></a>
-
-- [Bug Report Template: ](https://github.com/recloudstream/cloudstream/issues/new?assignees=&labels=bug&projects=&template=application-bug.yml)
-  - For bug reports, we want as much info as possible, including your downloaded version of CloudeStream, device and updated version (if possible, current API),
-    expected behavior of the program, and the actual behavior that the program did, most importantly we require clear, reproducible steps of the bug. If your bug can't be       reproduced, it is unlikely we'll work on your issue.
-    
-<a id="enhancment"></a>
-  
-- [Feature Request Template: ](https://github.com/recloudstream/cloudstream/issues/new?assignees=&labels=enhancement&projects=&template=feature-request.yml)
-  - Before adding a feature request, please check to see if a feature request already has been requested.  
-
-
-### Extensions:
- 
-**Further details on creating extensions for CloudStream are found in our documentation.**
-
-[Guide: For Extension Developers](https://recloudstream.github.io/csdocs/devs/gettingstarted/) 
-
-<a id="contact_and_sources"></a>
-
-## Further Sources: 
-
-As well as providing clear install steps, our [website](https://dweb.link/ipns/cloudstream.on.fleek.co/) includes a wide variety of other tools, such as: 
-- [Troubleshooting](https://recloudstream.github.io/csdocs/troubleshooting/)
-- [Further CloudStream Repositories](https://recloudstream.github.io/csdocs/repositories/) 
-- Set-Up for other devices, such as:
-  - [Android TV](https://recloudstream.github.io/csdocs/other-devices/tv/)
-  - [Windows](https://recloudstream.github.io/csdocs/other-devices/windows/)
-  - [Linux](https://recloudstream.github.io/csdocs/other-devices/linux/)
-- And more...
-
-<a id="languages"> </a>  
-
-### Supported languages:
-
-Even if you can't contribute to the code or documentation, we always look for those who can contribute to translation and language support. Your contribution is exceptionally appreciated; you can check our translation from the figure below. 
-
-<a href="https://hosted.weblate.org/engage/cloudstream/">
-  <img src="https://hosted.weblate.org/widgets/cloudstream/-/app/multi-auto.svg" alt="Translation status" />
-</a>
+GPL-3.0, inherited from CloudStream. See [LICENSE](LICENSE).

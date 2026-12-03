@@ -3,7 +3,7 @@ package com.lagradost.cloudstream4.theme
 import androidx.compose.ui.graphics.Color
 
 enum class CloudStreamPrimaryColor(val color: Color) {
-    NORMAL(Color(0xFF3D50FA)),
+    NORMAL(Color(0xFF0E7490)),
     BLUE(Color(0xFF5664B7)),
     PURPLE(Color(0xFF6200EA)),
     GREEN(Color(0xFF00BFA5)),
@@ -30,7 +30,7 @@ enum class CloudStreamPrimaryColor(val color: Color) {
 
 internal object CloudStreamPalette {
     // Default dark (AppTheme / Black)
-    val Primary = Color(0xFF3D50FA)
+    val Primary = Color(0xFF0E7490)
     val PrimaryDark = Color(0xFF3700B3)
     val Ongoing = Color(0xFFF53B66)
 
