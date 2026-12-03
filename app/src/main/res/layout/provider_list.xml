@@ -39,7 +39,6 @@
             android:nextFocusDown="@id/apply_btt"
 
             android:id="@+id/listview1"
-            android:layout_marginTop="-10dp"
             android:paddingTop="10dp"
             android:requiresFadingEdge="vertical"
             tools:listitem="@layout/sort_bottom_single_choice"
@@ -56,7 +55,6 @@
             android:nextFocusDown="@id/apply_btt"
 
             android:id="@+id/listview2"
-            android:layout_marginTop="-10dp"
             android:paddingTop="10dp"
             android:requiresFadingEdge="vertical"
             tools:listitem="@layout/sort_bottom_single_choice"
