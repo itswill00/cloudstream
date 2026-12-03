@@ -290,12 +290,19 @@ class GithubViewModel(
             contentType = remoteContentType
         )
 
-        // If on stable, only check that the display name matches
-        if (!prerelease && release.displayName == versionName) {
-            updateState {
-                copy(dialog = baseDialog.copy(state = GithubUpdateDialogState.NoUpdateFound))
+        // Stable releases are compared numerically. Release assets are named
+        // "StreamNest-1.3.0.apk" while the installed versionName is "1.3.0",
+        // so a plain string match would always offer the same version again.
+        if (!prerelease) {
+            val latestVersion = release.tagName
+                .takeIf { parseVersionScore(it) != null }
+                ?: release.displayName
+            if (!isNewerVersion(latestVersion, versionName)) {
+                updateState {
+                    copy(dialog = baseDialog.copy(state = GithubUpdateDialogState.NoUpdateFound))
+                }
+                return@dispatchUpdate
             }
-            return@dispatchUpdate
         }
 
         // If this was automated, and we have pressed "skip this update" then check the node-id
