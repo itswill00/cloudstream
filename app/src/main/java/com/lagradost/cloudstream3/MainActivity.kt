@@ -1319,7 +1319,6 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
         binding?.apply {
             fixSystemBarsPadding(
                 navView,
-                heightResId = R.dimen.nav_view_height,
                 padTop = false,
                 overlayCutout = false
             )
