@@ -64,7 +64,7 @@
                     android:fontFamily="@font/streamnest_sans"
                     android:letterSpacing="-0.03"
                     android:text="@string/app_name"
-                    android:textColor="@color/textColor"
+                    android:textColor="?attr/textColor"
                     android:textSize="20sp"
                     android:textStyle="bold" />
 
@@ -122,8 +122,8 @@
                     android:iconifiedByDefault="true"
                     android:nextFocusRight="@id/home_head_profile_padding"
                     android:padding="0dp"
-                    android:textColor="@color/textColor"
-                    android:textColorHint="@color/grayTextColor"
+                    android:textColor="?attr/textColor"
+                    android:textColorHint="?attr/grayTextColor"
                     app:closeIcon="@drawable/ic_baseline_close_24"
                     app:iconifiedByDefault="true"
                     app:queryBackground="@color/transparent"
@@ -156,11 +156,11 @@
                 android:paddingStart="14dp"
                 android:paddingEnd="14dp"
                 android:text="@string/none"
-                android:textColor="?attr/white"
+                android:textColor="@color/white"
                 android:textSize="13sp"
                 app:drawableStartCompat="@drawable/ic_baseline_add_24"
-                app:drawableTint="?attr/white"
-                app:tint="?attr/white" />
+                app:drawableTint="@color/white"
+                app:tint="@color/white" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/home_preview_play"
@@ -187,11 +187,11 @@
                 android:paddingStart="14dp"
                 android:paddingEnd="14dp"
                 android:text="@string/home_info"
-                android:textColor="?attr/white"
+                android:textColor="@color/white"
                 android:textSize="13sp"
                 app:drawableStartCompat="@drawable/ic_outline_info_24"
-                app:drawableTint="?attr/white"
-                app:tint="?attr/white" />
+                app:drawableTint="@color/white"
+                app:tint="@color/white" />
         </LinearLayout>
     </FrameLayout>
 
@@ -217,7 +217,7 @@
             android:fontFamily="@font/streamnest_sans"
             android:letterSpacing="-0.03"
             android:text="@string/app_name"
-            android:textColor="@color/textColor"
+            android:textColor="?attr/textColor"
             android:textSize="19sp"
             android:textStyle="bold" />
 

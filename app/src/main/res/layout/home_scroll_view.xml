@@ -59,7 +59,7 @@
             android:shadowDx="0"
             android:shadowDy="2"
             android:shadowRadius="8"
-            android:textColor="?attr/white"
+            android:textColor="@color/white"
             android:textSize="24sp"
             android:textStyle="bold"
             tools:text="The Perfect Run" />
@@ -73,8 +73,9 @@
             android:gravity="center"
             android:letterSpacing="0.02"
             android:lineSpacingExtra="2dp"
-            android:textColor="@color/grayTextColor"
+            android:textColor="@color/white"
             android:textSize="13sp"
+            android:alpha="0.82"
             tools:text="Hello • World • Tags" />
     </LinearLayout>
 </FrameLayout>

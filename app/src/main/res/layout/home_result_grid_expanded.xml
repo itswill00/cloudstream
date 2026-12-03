@@ -27,7 +27,7 @@
             android:id="@+id/background_card"
             android:layout_width="120dp"
             android:layout_height="180dp"
-            app:cardBackgroundColor="@color/surfaceElevated"
+            app:cardBackgroundColor="?attr/boxItemBackground"
             app:cardCornerRadius="@dimen/rounded_image_radius"
             app:cardElevation="0dp">
 
@@ -65,6 +65,8 @@
 
             <TextView
                 android:id="@+id/text_quality"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
                 style="@style/TypeButton"
                 android:layout_gravity="top|start"
                 android:layout_marginStart="8dp"
@@ -81,17 +83,23 @@
 
                 <TextView
                     android:id="@+id/text_is_dub"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
                     style="@style/DubButton"
                     android:layout_gravity="end" />
 
                 <TextView
                     android:id="@+id/text_is_sub"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
                     style="@style/SubButton"
                     android:layout_gravity="end"
                     android:layout_marginTop="4dp" />
 
                 <TextView
                     android:id="@+id/text_rating"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
                     style="@style/RatingButton"
                     android:layout_gravity="end"
                     android:layout_marginTop="4dp"
