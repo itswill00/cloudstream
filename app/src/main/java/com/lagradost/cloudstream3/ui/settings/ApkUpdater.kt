@@ -46,24 +46,84 @@ object ApkUpdater : AppUpdater {
         val length = request.size
         val body = request.body
         body.use { body ->
-            val length = length ?: body.contentLength()
-            val readStream = body.byteStream()
+            val resolvedLength = length ?: body.contentLength()
+            // Download to a file first so the APK signature can be verified before it is
+            // ever handed to the package installer.
+            val downloadedFile = File.createTempFile(APP_UPDATE_NAME, ".$APP_UPDATE_SUFFIX", activity.cacheDir)
+            body.byteStream().use { readStream ->
+                downloadedFile.outputStream().use { writeStream ->
+                    transfer(writeStream, readStream, resolvedLength, downloadProgress, digest)
+                }
+            }
 
-            when (settings.updates.apkInstaller.get()) {
+            if (!verifyDownloadedApk(activity, downloadedFile)) {
+                downloadedFile.delete()
+                throw ErrorLoadingException("Downloaded APK signature does not match this app")
+            }
+
+            val installer = settings.updates.apkInstaller.get()
+            when (installer) {
                 0 -> {
-                    packageInstallerDownloader(
-                        activity,
-                        readStream,
-                        length,
-                        digest,
-                        downloadProgress
-                    )
+                    downloadedFile.inputStream().use { readStream ->
+                        packageInstallerDownloader(
+                            activity,
+                            readStream,
+                            resolvedLength,
+                            digest,
+                            // Bytes were already transferred once; only report install progress.
+                            { _, _ -> }
+                        )
+                    }
+                    downloadedFile.delete()
                 }
 
                 else -> {
-                    legacyDownloader(activity, readStream, length, digest, downloadProgress)
+                    deleteFileOnExit(downloadedFile)
+                    openApk(activity, downloadedFile)
                 }
             }
+        }
+    }
+
+    /** Signatures are compared by SHA-256 so the check does not depend on cert ordering. */
+    @Suppress("DEPRECATION")
+    private fun signatureDigests(signatures: Array<android.content.pm.Signature>?): Set<String> {
+        return signatures?.mapTo(mutableSetOf()) { signature ->
+            MessageDigest.getInstance("SHA-256")
+                .digest(signature.toByteArray())
+                .joinToString("") { byte -> "%02x".format(byte) }
+        } ?: emptySet()
+    }
+
+    @Suppress("DEPRECATION")
+    private fun verifyDownloadedApk(context: Context, file: File): Boolean {
+        if (!file.exists() || file.length() == 0L) return false
+        return try {
+            val flags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                android.content.pm.PackageManager.GET_SIGNING_CERTIFICATES
+            } else {
+                android.content.pm.PackageManager.GET_SIGNATURES
+            }
+            val archive = context.packageManager.getPackageArchiveInfo(file.absolutePath, flags)
+                ?: return false
+            if (archive.packageName != context.packageName) return false
+
+            val currentInfo = context.packageManager.getPackageInfo(context.packageName, flags)
+            val currentDigests = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                signatureDigests(currentInfo.signingInfo?.apkContentsSigners)
+            } else {
+                signatureDigests(currentInfo.signatures)
+            }
+
+            val archiveDigests = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                signatureDigests(archive.signingInfo?.apkContentsSigners)
+            } else {
+                signatureDigests(archive.signatures)
+            }
+
+            currentDigests.isNotEmpty() && currentDigests == archiveDigests
+        } catch (t: Throwable) {
+            false
         }
     }
 
