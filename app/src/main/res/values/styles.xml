@@ -514,6 +514,8 @@
     <style name="TabNoCaps" parent="TextAppearance.Design.Tab">
         <item name="textAllCaps">false</item>
         <item name="fontFamily">@font/streamnest_sans</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textStyle">bold</item>
     </style>
 
     <style name="AppTextViewStyle" parent="android:Widget.TextView">
@@ -780,9 +782,9 @@
     </style>
 
     <style name="BlackButton" parent="NiceButton">
-        <item name="strokeColor">@color/surfaceStroke</item>
+        <item name="strokeColor">?attr/iconGrayBackground</item>
         <item name="strokeWidth">1dp</item>
-        <item name="backgroundTint">@color/surfaceElevated</item>
+        <item name="backgroundTint">?attr/boxItemBackground</item>
         <item name="iconTint">?attr/textColor</item>
         <item name="android:textColor">?attr/textColor</item>
         <item name="rippleColor">@color/black_button_ripple</item>
@@ -826,8 +828,8 @@
     <style name="ExtendedFloatingActionButton">
         <item name="elevation">0dp</item>
         <item name="android:textStyle">bold</item>
-        <item name="backgroundTint">@color/surfaceElevated</item>
-        <item name="strokeColor">@color/surfaceStroke</item>
+        <item name="backgroundTint">?attr/boxItemBackground</item>
+        <item name="strokeColor">?attr/iconGrayBackground</item>
         <item name="strokeWidth">1dp</item>
         <item name="tint">?attr/colorPrimary</item>
         <item name="textColor">?attr/textColor</item>

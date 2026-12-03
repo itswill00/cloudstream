@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <solid android:color="?attr/boxItemBackground" />
+    <stroke android:width="@dimen/surface_stroke" android:color="?attr/iconGrayBackground" />
+</shape>

@@ -5,39 +5,57 @@
     android:id="@+id/home_history_tab"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@drawable/outline_drawable_less"
+    android:layout_marginTop="4dp"
+    android:layout_marginBottom="4dp"
+    android:background="@drawable/bg_history_row"
     android:focusable="true"
+    android:foreground="?android:attr/selectableItemBackground"
     android:nextFocusRight="@id/home_history_remove"
-    android:orientation="horizontal">
-    <!-- android:foreground="?android:attr/selectableItemBackgroundBorderless"
-      -->
+    android:paddingStart="14dp"
+    android:paddingEnd="6dp">
+
+    <ImageView
+        android:id="@+id/home_history_icon"
+        android:layout_width="20dp"
+        android:layout_height="20dp"
+        android:contentDescription="@null"
+        android:src="@drawable/search_icon"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:tint="?attr/grayTextColor" />
+
     <TextView
         android:id="@+id/home_history_title"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:padding="10dp"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:paddingStart="14dp"
+        android:paddingTop="14dp"
+        android:paddingEnd="8dp"
+        android:paddingBottom="14dp"
         android:textColor="?attr/textColor"
-        android:textSize="18sp"
+        android:textSize="16sp"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintEnd_toStartOf="@id/home_history_remove"
+        app:layout_constraintStart_toEndOf="@id/home_history_icon"
+        app:layout_constraintTop_toTopOf="parent"
         tools:text="Hello World" />
 
     <ImageView
         android:id="@+id/home_history_remove"
-        android:layout_width="wrap_content"
-        android:layout_height="match_parent"
-        android:layout_gravity="center_vertical|end"
-
-        android:background="@drawable/outline_drawable_less"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:background="?android:attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@null"
         android:focusable="true"
         android:nextFocusLeft="@id/home_history_tab"
-        android:padding="10dp"
+        android:padding="11dp"
         android:src="@drawable/ic_baseline_close_24"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:tint="?attr/white"
+        app:tint="?attr/grayTextColor"
         tools:ignore="ContentDescription" />
 </androidx.constraintlayout.widget.ConstraintLayout>
