@@ -28,11 +28,11 @@ import okhttp3.Interceptor
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
-import java.text.SimpleDateFormat
+import java.time.Instant
 import java.time.LocalDate
+import java.time.OffsetDateTime
 import java.time.ZoneId
 import java.util.Date
-import java.util.Locale
 
 const val KITSU_MAX_SEARCH_LIMIT = 20
 
@@ -609,14 +609,15 @@ class KitsuApi: SyncAPI() {
     companion object {
         const val KITSU_CACHED_LIST: String = "kitsu_cached_list"
         private fun parseDateLong(string: String?): Long? {
+            val value = string ?: return null
             return try {
-                SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSX", Locale.ROOT).also {
-            it.timeZone = java.util.TimeZone.getTimeZone("UTC")
-        }.parse(
-                    string ?: return null
-                )?.time?.div(1000)
+                Instant.parse(value).epochSecond
             } catch (_: Exception) {
-                null
+                try {
+                    OffsetDateTime.parse(value).toInstant().epochSecond
+                } catch (_: Exception) {
+                    null
+                }
             }
         }
 
