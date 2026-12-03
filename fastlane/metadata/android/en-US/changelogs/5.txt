@@ -1,0 +1,3 @@
+- Update checks no longer offer the version already installed
+- Repository moved to itswill00/streamnest
+- Fixed result, download, dialog and player layouts overflowing or overlapping
