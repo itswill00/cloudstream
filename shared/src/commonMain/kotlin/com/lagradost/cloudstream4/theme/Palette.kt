@@ -30,30 +30,30 @@ enum class CloudStreamPrimaryColor(val color: Color) {
 
 internal object CloudStreamPalette {
     // Default dark (AppTheme / Black)
-    val Primary = Color(0xFF0E7490)
-    val PrimaryDark = Color(0xFF3700B3)
-    val Ongoing = Color(0xFFF53B66)
+    val Primary = Color(0xFF14B8A6)
+    val PrimaryDark = Color(0xFF0F766E)
+    val Ongoing = Color(0xFFF59E0B)
 
-    val DarkPrimaryGrayBg = Color(0xFF2B2C30)
-    val DarkBlackBg = Color(0xFF111111)
-    val DarkIconGrayBg = Color(0xFF1C1C20)
-    val DarkBoxItemBg = Color(0xFF161616)
-    val DarkText = Color(0xFFE9EAEE)
-    val DarkGrayText = Color(0xFF9BA0A4)
-    val DarkIcon = Color(0xFF9BA0A6)
+    val DarkPrimaryGrayBg = Color(0xFF182131)
+    val DarkBlackBg = Color(0xFF0B1220)
+    val DarkIconGrayBg = Color(0xFF111A2B)
+    val DarkBoxItemBg = Color(0xFF162033)
+    val DarkText = Color(0xFFE8EEF8)
+    val DarkGrayText = Color(0xFF94A3B8)
+    val DarkIcon = Color(0xFF94A3B8)
 
     // Amoled
     val AmoledBlack = Color(0xFF000000)
     val AmoledNearBlack = Color(0xFF121212)
 
     // Light
-    val LightPrimaryGrayBg = Color(0xFFF1F1F1)
-    val LightBlackBg = Color(0xFFFFFFFF)
-    val LightIconGrayBg = Color(0xFFEEEEEE)
-    val LightBoxItemBg = Color(0xFFEEEEEE)
-    val LightText = Color(0xFF202125)
-    val LightGrayText = Color(0xFF5F6267)
-    val LightIcon = Color(0xFF5F6267)
+    val LightPrimaryGrayBg = Color(0xFFE7EEF7)
+    val LightBlackBg = Color(0xFFF7F9FC)
+    val LightIconGrayBg = Color(0xFFEEF3F9)
+    val LightBoxItemBg = Color(0xFFFFFFFF)
+    val LightText = Color(0xFF0F172A)
+    val LightGrayText = Color(0xFF52627A)
+    val LightIcon = Color(0xFF52627A)
 
     // Dracula
     val DraculaPrimaryGrayBg = Color(0xFF414450)

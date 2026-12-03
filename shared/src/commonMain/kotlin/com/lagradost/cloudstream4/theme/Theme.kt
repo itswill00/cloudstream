@@ -11,7 +11,10 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Shapes
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
 
 enum class CloudStreamThemeMode {
     /** "Black" standard dark, #111111 backgrounds */
@@ -80,10 +83,14 @@ private fun CloudStreamColorScheme.toMaterial3ColorScheme() = if (isLight) {
         surface = surface,
         surfaceVariant = surfaceVariant,
         surfaceContainer = surfaceContainer,
+        secondary = ongoing,
+        tertiary = primary,
         onBackground = onBackground,
         onSurface = onBackground,
         onSurfaceVariant = onSurfaceVariant,
-        onPrimary = Color.White,
+        onPrimary = Color(0xFF042F2E),
+        onSecondary = Color(0xFF1C1400),
+        onTertiary = Color(0xFF042F2E),
     )
 } else {
     darkColorScheme(
@@ -92,10 +99,14 @@ private fun CloudStreamColorScheme.toMaterial3ColorScheme() = if (isLight) {
         surface = surface,
         surfaceVariant = surfaceVariant,
         surfaceContainer = surfaceContainer,
+        secondary = ongoing,
+        tertiary = primary,
         onBackground = onBackground,
         onSurface = onBackground,
         onSurfaceVariant = onSurfaceVariant,
-        onPrimary = Color.White,
+        onPrimary = Color(0xFF042F2E),
+        onSecondary = Color(0xFF1C1400),
+        onTertiary = Color(0xFF042F2E),
     )
 }
 
@@ -127,7 +138,14 @@ fun CloudStreamTheme(
         MaterialTheme(
             colorScheme = csColors.toMaterial3ColorScheme(),
             content = content,
-            typography = AppFont.typography
+            typography = AppFont.typography,
+            shapes = Shapes(
+                extraSmall = RoundedCornerShape(6.dp),
+                small = RoundedCornerShape(10.dp),
+                medium = RoundedCornerShape(16.dp),
+                large = RoundedCornerShape(24.dp),
+                extraLarge = RoundedCornerShape(32.dp),
+            )
         )
     }
 }
