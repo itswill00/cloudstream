@@ -7,5 +7,5 @@
         android:layout_gravity="center"
         android:layout_height="@dimen/loading_line_height"
         android:layout_marginBottom="@dimen/loading_margin"
-        android:background="@color/grayShimmer"
+        android:background="?attr/iconGrayBackground"
         tools:ignore="ContentDescription" />

@@ -15,7 +15,7 @@
             android:layout_height="wrap_content">
         <!--app:cardCornerRadius="@dimen/roundedImageRadius"-->
         <androidx.cardview.widget.CardView
-                android:background="@color/grayShimmer"
+                android:background="?attr/iconGrayBackground"
                 app:cardCornerRadius="@dimen/loading_radius"
                 android:layout_width="126dp"
                 android:layout_height="72dp"

@@ -16,10 +16,13 @@
         android:layout_margin="32dp"
         android:fontFamily="@font/streamnest_sans"
         android:gravity="center"
+        android:drawablePadding="12dp"
         android:lineSpacingExtra="4dp"
         android:textColor="?attr/grayTextColor"
         android:textSize="15sp"
         android:visibility="gone"
+        app:drawableTint="?attr/grayTextColor"
+        app:drawableTopCompat="@drawable/ic_baseline_bookmark_24"
         tools:text="Nothing here yet"
         tools:visibility="visible" />
 
