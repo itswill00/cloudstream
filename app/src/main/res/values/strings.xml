@@ -188,6 +188,9 @@
     <string name="backup_failed">Storage permissions missing. Please try again.</string>
     <string name="backup_failed_error_format">Error backing up %s</string>
     <string name="search">Search</string>
+    <string name="install_local_plugin">Install local plugin</string>
+    <string name="local_plugin_installed">Plugin installed</string>
+    <string name="local_plugin_failed">Invalid plugin file</string>
     <string name="more_options">More options</string>
     <string name="plugin_settings">Plugin settings</string>
     <string name="clear_search">Clear search</string>

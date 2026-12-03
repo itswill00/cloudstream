@@ -60,6 +60,7 @@ import com.lagradost.cloudstream3.utils.extractorApis
 import com.lagradost.cloudstream3.utils.txt
 import dalvik.system.PathClassLoader
 import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -197,6 +198,42 @@ object PluginManager {
         val base = context.getExternalFilesDir(null) ?: context.filesDir
         return File(base, "local_plugins")
     }
+
+    /**
+     * Imports a .cs3/.zip plugin selected through the Storage Access Framework into the
+     * app-specific plugin directory, then reloads local plugins.
+     */
+    suspend fun installLocalPluginFromUri(context: Context, uri: android.net.Uri): Boolean =
+        withContext(kotlinx.coroutines.Dispatchers.IO) {
+            try {
+                val name = context.contentResolver.query(
+                    uri,
+                    arrayOf(android.provider.OpenableColumns.DISPLAY_NAME),
+                    null,
+                    null,
+                    null
+                )?.use { cursor ->
+                    if (cursor.moveToFirst()) cursor.getString(0) else null
+                } ?: uri.lastPathSegment ?: return@withContext false
+
+                val safeName = sanitizeFilename(name)
+                val extension = safeName.substringAfterLast('.', "").lowercase()
+                if (extension != "cs3" && extension != "zip") return@withContext false
+
+                val dir = getLocalPluginsDir(context)
+                dir.mkdirs()
+                val target = File(dir, safeName)
+                context.contentResolver.openInputStream(uri)?.use { input ->
+                    target.outputStream().use { output -> input.copyTo(output) }
+                } ?: return@withContext false
+
+                ___DO_NOT_CALL_FROM_A_PLUGIN_loadAllLocalPlugins(context, true)
+                true
+            } catch (t: Throwable) {
+                logError(t)
+                false
+            }
+        }
 
     /** Copies plugins dropped in the legacy world-writable folder once, then ignores it. */
     private fun migrateLegacyLocalPlugins(context: Context, destination: File) {

@@ -79,6 +79,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.Clipboard
 import androidx.compose.ui.platform.LocalClipboard
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.colorResource
@@ -331,6 +333,21 @@ object ExtensionsScreen : Screen {
     fun TopActionRow(state: ExtensionsState, onAction: (ExtensionsAction) -> Unit) {
         val scope = rememberCoroutineScope()
         val clipboard = LocalClipboard.current
+        val pluginContext = LocalContext.current
+        val importPluginLauncher = rememberLauncherForActivityResult(
+            ActivityResultContracts.OpenDocument()
+        ) { uri ->
+            if (uri != null) {
+                scope.launch {
+                    val installed = PluginManager.installLocalPluginFromUri(pluginContext, uri)
+                    android.widget.Toast.makeText(
+                        pluginContext,
+                        if (installed) R.string.local_plugin_installed else R.string.local_plugin_failed,
+                        android.widget.Toast.LENGTH_SHORT
+                    ).show()
+                }
+            }
+        }
 
         var extraDialog by remember { mutableStateOf(false) }
         if (!state.searchPlugins) {
@@ -371,6 +388,12 @@ object ExtensionsScreen : Screen {
                     openRepositoryDialog(clipboard = clipboard, onAction = onAction)
                     extraDialog = false
                 }
+            })
+            DropdownMenuItem(text = {
+                Text(text = stringResource(R.string.install_local_plugin))
+            }, onClick = {
+                extraDialog = false
+                importPluginLauncher.launch(arrayOf("*/*"))
             })
             DropdownMenuItem(text = {
                 Text(text = stringResource(R.string.category_provider_test))
