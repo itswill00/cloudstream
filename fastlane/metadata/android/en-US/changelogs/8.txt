@@ -1,0 +1,2 @@
+- Home search bar no longer covers the hero poster
+- Hero poster fades only from the bottom
