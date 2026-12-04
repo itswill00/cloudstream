@@ -530,16 +530,6 @@ class HomeParentItemAdapterPreview(
 
             fixPaddingStatusbarMargin(topPadding)
 
-            // The brand row and search field sit on a solid band above the artwork.
-            // Push the carousel below that band so the search bar never covers the poster.
-            topPadding?.addOnLayoutChangeListener { view, _, _, _, bottom, _, _, _, _ ->
-                val params = previewViewpager.layoutParams as ViewGroup.MarginLayoutParams
-                if (params.topMargin != bottom) {
-                    params.topMargin = bottom
-                    previewViewpager.layoutParams = params
-                }
-            }
-
             for ((chip, watch) in toggleList) {
                 chip.isChecked = false
                 chip.setOnCheckedChangeListener { _, isChecked ->
