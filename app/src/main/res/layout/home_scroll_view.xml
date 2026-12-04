@@ -13,20 +13,11 @@
         android:scaleType="centerCrop"
         tools:src="@drawable/example_poster" />
 
-    <View
-        android:id="@+id/title_shadow_top"
-        android:layout_width="match_parent"
-        android:layout_height="150dp"
-        android:layout_gravity="top"
-        android:alpha="0.9"
-        android:background="@drawable/background_shadow"
-        android:rotation="180"
-        android:visibility="visible" />
 
     <View
         android:id="@+id/title_shadow"
         android:layout_width="match_parent"
-        android:layout_height="340dp"
+        android:layout_height="260dp"
         android:layout_gravity="bottom"
         android:background="@drawable/bg_poster_scrim" />
 
