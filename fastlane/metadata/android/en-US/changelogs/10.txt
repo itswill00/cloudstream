@@ -1,0 +1,1 @@
+- Home search field is directly tappable, no magnifier tap first
